@@ -13,7 +13,7 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Ελληνικά](README.el.md) · [עברית](README.he.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Српски](README.sr.md) · [Français](README.fr.md) · **Deutsch** · [Italiano](README.it.md) · [Беларуская](README.be.md) · [Қазақша](README.kk.md)
 
-![Der Editor über einem Beispielbildschirm: Marker, Oval, Pfeil und Text](editor.png)
+![Der Editor über einem Beispielbildschirm: Rahmen, Pfeil, Zahlen in Kreisen, Weichzeichnung und Text](editor.png)
 
 Nach einem Druck auf Print Screen nimmt das Programm alle Bildschirme auf und öffnet darüber einen Editor. Dort wählen Sie einen Bereich, zeichnen darauf und kopieren, speichern oder senden das Bild. Derselbe Bereich lässt sich als Video aufnehmen. Zwischen den Aufnahmen bleibt ein Prozess mit einem Symbol im Infobereich im Speicher.
 
@@ -32,7 +32,7 @@ Windows und macOS warnen, weil die Dateien keine bezahlte Signatur haben. GitHub
 ## Funktionen
 
 - Zeichnen mit Stift, Linie, Pfeil, Rahmen, Oval, Marker und Text: acht Farben, Stärke von 1 bis 72 Pixel.
-- Zahlen in Kreisen (jeder Klick setzt die nächste) und Weichzeichnen eines Bildteils. Beim Tippen werden Rechtschreibfehler mit den Wörterbüchern des Systems markiert.
+- Zahlen in Kreisen (jeder Klick setzt die nächste) und Weichzeichnen eines Bildteils. Beim Tippen werden Rechtschreibfehler mit den Wörterbüchern des Systems markiert. Weichgezeichneter Text lässt sich manchmal wiederherstellen: Passwörter besser gar nicht aufnehmen.
 - Gezeichnetes lässt sich jederzeit verschieben, umfärben, in der Größe ändern, neu tippen oder löschen.
 - Das Bild wird kopiert, als PNG gespeichert oder auf [Ihren eigenen Server](../server/README.md) geladen.
 - Video eines Bereichs mit Ton des Computers und Mikrofon: MP4 unter Windows, MOV unter macOS, WebM unter Linux. Vor macOS 13 wird nur das Mikrofon aufgenommen.
@@ -47,7 +47,7 @@ Windows und macOS warnen, weil die Dateien keine bezahlte Signatur haben. GitHub
 | Screenshot des aktiven Fensters, nur Windows | Alt + Print Screen | |
 | Video eines Bereichs | Ctrl + Shift + Print Screen | ⌘⇧8 |
 
-Die Tasten lassen sich in den Einstellungen ändern. Im Editor kopiert Strg+C, Strg+S speichert, Strg+Z macht rückgängig, Strg+Y stellt wieder her, Esc schließt.
+Die Tasten lassen sich in den Einstellungen ändern. Im Editor kopiert Strg+C, Strg+S speichert, Strg+Z macht rückgängig, Strg+Y stellt wieder her, Esc geht einen Schritt zurück und schließt zuletzt den Editor.
 
 ## Browser-Erweiterung
 

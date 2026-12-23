@@ -286,6 +286,8 @@ body {
   font-weight: 600;
   line-height: 1.2;
   overflow-wrap: break-word;
+  -moz-tab-size: 1;
+  tab-size: 1;
   overflow: hidden;
   resize: none;
   -webkit-user-select: text;

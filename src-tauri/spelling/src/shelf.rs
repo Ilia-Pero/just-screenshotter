@@ -67,18 +67,52 @@ impl<D: Dictionary> Shelf<D> {
         if own.is_empty() || held(&own, word)? {
             return Ok(None);
         }
-        let mut better = Vec::new();
-        for likely in swapped(word) {
-            if held(&own, &likely)? {
-                better.push(likely);
+        if word.contains('-') {
+            return self.compound(word);
+        }
+        let mut offered = Vec::new();
+        for dictionary in &own {
+            offered.extend(dictionary.better(word)?);
+        }
+        let mut likely = Vec::new();
+        for other in swapped(word) {
+            if held(&own, &other)? {
+                likely.push(other);
             }
         }
-        for dictionary in own {
-            better.extend(dictionary.better(word)?);
-        }
+        // A word is the likeliest if both ways lead to it.
+        let (both, single): (Vec<String>, Vec<String>) =
+            likely.into_iter().partition(|word| offered.contains(word));
+        let better = [both, single, offered].concat();
         Ok(Some(Mistake {
             word: word.to_owned(),
             better: first(better),
+        }))
+    }
+
+    /// The mistake in a word with hyphens. Dictionaries do not have all such words, and the parts
+    /// may be in different languages, so each part is looked up by itself.
+    fn compound(&self, word: &str) -> Result<Option<Mistake>, Failure> {
+        let parts: Vec<&str> = word.split('-').collect();
+        let mut wrong = Vec::new();
+        for (at, part) in parts.iter().enumerate() {
+            if part.chars().count() > 1 {
+                if let Some(mistake) = self.mistake(part)? {
+                    wrong.push((at, mistake.better));
+                }
+            }
+        }
+        // The first wrong part takes all its better words in turn, the others only the likeliest.
+        let better = |choice: usize| {
+            let mut whole = parts.clone();
+            for (order, (at, words)) in wrong.iter().enumerate() {
+                whole[*at] = words.get(if order == 0 { choice } else { 0 })?;
+            }
+            Some(whole.join("-"))
+        };
+        Ok((!wrong.is_empty()).then(|| Mistake {
+            word: word.to_owned(),
+            better: (0..ENOUGH).map_while(better).collect(),
         }))
     }
 }
@@ -187,6 +221,57 @@ mod tests {
         assert_eq!(
             mistakes(&shelf(&[("en-US", "word would world")]), "wrold")[0].better[0],
             "world"
+        );
+    }
+
+    #[test]
+    fn prefers_swapped_letters_that_dictionary_offers_too() {
+        struct Sure;
+        impl Dictionary for Sure {
+            fn holds(&self, word: &str) -> Result<bool, Failure> {
+                Ok(["eth", "the"].contains(&word))
+            }
+
+            fn better(&self, _: &str) -> Result<Vec<String>, Failure> {
+                Ok(vec!["the".to_owned()])
+            }
+        }
+        assert_eq!(
+            Shelf::new(vec![("en-US".to_owned(), Sure)])
+                .mistakes(&["teh".to_owned()])
+                .unwrap()[0]
+                .better,
+            ["the", "eth"]
+        );
+    }
+
+    #[test]
+    fn corrects_only_wrong_part_of_compound() {
+        assert_eq!(
+            mistakes(&shelf(&[("en-US", "known well")]), "well-knowwn")[0].better[0],
+            "well-known"
+        );
+    }
+
+    #[test]
+    fn corrects_every_wrong_part_of_compound() {
+        assert_eq!(
+            mistakes(&shelf(&[("en-US", "known")]), "knwon-konwn")[0].better[0],
+            "known-known"
+        );
+    }
+
+    #[test]
+    fn takes_compound_of_two_languages() {
+        let both = shelf(&[("ru-RU", "адрес"), ("en-US", "email")]);
+        assert_eq!(mistakes(&both, "email-адрес").len(), 0);
+    }
+
+    #[test]
+    fn takes_compound_whose_parts_are_right() {
+        assert_eq!(
+            mistakes(&shelf(&[("ru-RU", "онлайн магазин")]), "онлайн-магазин").len(),
+            0
         );
     }
 

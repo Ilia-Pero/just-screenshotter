@@ -5,8 +5,12 @@ import type { Ruler } from './ruler.ts';
 import { font } from './ruler.ts';
 import type { Mark, Typing } from './shape.ts';
 
+/** Letters written from the right, and letters written from the left. */
+const LEFTWARD = /[\u0590-\u07ff\ufb1d-\ufdff\ufe70-\ufefc]/;
+const RIGHTWARD = /[A-Za-z\u00c0-\u058f\u1e00-\u1fff\u3040-\ud7af]/;
+
 /** The height of a line, in sizes of its letters. */
-const LINE = 1.2;
+export const LINE = 1.2;
 
 /**
  * How far below the top of a line its letters stand, in their sizes. So does a line in the field
@@ -130,11 +134,14 @@ export class Label implements Mark {
     );
     const line = lines.slice(row, row + 1).join('');
     const size = this.ink.times(1);
+    // A Hebrew line begins at its right end.
+    const across =
+      LEFTWARD.test(line) && !RIGHTWARD.test(line) ? this.ruler.width(line, size) - by.x : by.x;
     const before = Array.from({ length: line.length }, (_, index) => index + 1).filter(
       (count) =>
         this.ruler.width(line.slice(0, count), size) +
           this.ruler.width(line.slice(0, count - 1), size) <=
-        2 * by.x,
+        2 * across,
     ).length;
     return lines.slice(0, row).reduce((sum, upper) => sum + upper.length + 1, before);
   }

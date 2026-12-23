@@ -24,6 +24,9 @@ const LONGER = 1000;
 /** How many words are offered instead of a misspelt one. */
 const OFFERS = 5;
 
+/** How many words are looked up at once. */
+const PORTION = 10;
+
 /** The space between the field and the offers, in pixels of the window. */
 const GAP = 6;
 
@@ -116,25 +119,32 @@ export class Proof {
     return this.words().filter((word) => caret <= word.from || caret > word.to);
   }
 
-  /** Looks up those of the words that are not known yet. Without an answer nothing is marked. */
+  /** Looks up those of the words that are not known and not asked about yet. */
   private look(all: ReadonlyArray<Word>): void {
     const words = all
       .map((word) => word.text)
       .filter((word, index, texts) => !this.known.has(word) && texts.indexOf(word) === index);
-    if (words.length > 0) {
+    // Until the answer comes, a word counts as right, and nobody asks about it again.
+    words.forEach((word) => this.known.set(word, []));
+    this.ask(words);
+  }
+
+  /** Asks about a few words at a time: many of them would keep the system busy for long. */
+  private ask(words: ReadonlyArray<string>): void {
+    const few = words.slice(0, PORTION);
+    if (few.length > 0 && this.sheet.parentNode !== null) {
       this.grammar
-        .mistakes(words)
+        .mistakes(few)
         .then((mistakes) => {
-          words.forEach((word) =>
-            this.known.set(
-              word,
-              mistakes.filter((mistake) => mistake.word === word),
-            ),
-          );
-          this.show();
+          mistakes.forEach((mistake) => this.known.set(mistake.word, [mistake]));
+          if (mistakes.length > 0) {
+            this.show();
+          }
+          this.ask(words.slice(PORTION));
         })
         .catch(() => {
           // The text is not worse for that.
+          words.forEach((word) => this.known.delete(word));
         });
     }
   }
@@ -208,7 +218,10 @@ export class Proof {
       this.field.setRangeText(better);
       this.field.dispatchEvent(new Event('input'));
     }
-    const after = Math.max(caret, word.to) + better.length - word.text.length;
+    const after =
+      caret <= word.from
+        ? caret
+        : Math.max(caret, word.to) + better.length - word.text.length;
     this.field.setSelectionRange(after, after);
     this.offer();
   }

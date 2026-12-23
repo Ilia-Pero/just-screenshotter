@@ -51,7 +51,7 @@ export class Session {
    * of a blank mark: it may have changed while a text was typed.
    */
   drawn(mark: Mark): Session {
-    const sketch = mark.blank() ? this.sketch : this.sketch.plus(mark);
+    const sketch = mark.blank() ? this.sketch : this.sketch.plus(this.seen(mark));
     const changeable = mark.worded() || mark.handles().length > 0;
     return new Session(
       this.shot,
@@ -88,7 +88,10 @@ export class Session {
     return new Session(
       this.shot,
       this.box,
-      this.sketch.changed((mark) => mark.tinted(mark.tint().dyed(color)), ''),
+      this.sketch.changed(
+        (mark) => (mark.tint().css() === color ? mark : mark.tinted(mark.tint().dyed(color))),
+        '',
+      ),
       this.tool,
       color,
       this.unit,
@@ -103,7 +106,10 @@ export class Session {
     return new Session(
       this.shot,
       this.box,
-      this.sketch.changed((mark) => mark.tinted(mark.tint().thick(width)), 'thick'),
+      this.sketch.changed((mark) => {
+        const ink = mark.tint().thick(width);
+        return ink.times(1) === mark.tint().times(1) ? mark : mark.tinted(ink);
+      }, 'thick'),
       this.sketch.taken() ? this.tool : this.tool.thick(width),
       this.color,
       this.unit,
@@ -212,7 +218,10 @@ export class Session {
 
   /** The colour of the picked mark, or of the marks to come if none is picked. */
   hue(): string {
-    return this.sketch.picked().reduce((_, mark) => mark.tint().css(), this.color);
+    return this.sketch
+      .picked()
+      .filter((mark) => !mark.lower())
+      .reduce((_, mark) => mark.tint().css(), this.color);
   }
 
   /** The selection. */
@@ -353,22 +362,35 @@ export class Session {
     return new Session(this.shot, box, sketch, this.tool, this.color, this.unit);
   }
 
-  /** A part of the mark always stays in the selection, so that it can be dragged back. */
+  /** The mark, but a number that was dragged out of the selection comes back to its edge. */
+  private seen(mark: Mark): Mark {
+    return mark.numbers().length > 0 ? this.kept(mark, new Point(0, 0)) : mark;
+  }
+
+  /** The moved mark. A part of it always stays in the selection, so that it can be dragged back. */
+  private kept(mark: Mark, by: Point): Mark {
+    const from = mark.bounds();
+    const to = from.shifted(by).within(this.box, 16 * this.unit);
+    return mark.shifted(new Point(to.left() - from.left(), to.top() - from.top()));
+  }
+
   private moved(by: Point, reason: string): Session {
     return by.x === 0 && by.y === 0
       ? this
       : this.with(
           this.box,
-          this.sketch.changed((mark) => {
-            const from = mark.bounds();
-            const to = from.shifted(by).within(this.box, 16 * this.unit);
-            return mark.shifted(new Point(to.left() - from.left(), to.top() - from.top()));
-          }, reason),
+          this.sketch.changed((mark) => this.kept(mark, by), reason),
         );
   }
 
-  /** The session with another selection. This can be undone, except for the very first one. */
+  /**
+   * The session with another selection. This can be undone, except for the very first one. A
+   * selection without a single pixel does not take the place of a real one.
+   */
   private selected(box: Box): Session {
+    if (box.blank() && !this.box.blank()) {
+      return this;
+    }
     return this.with(
       box,
       this.box.blank() || box.same(this.box) ? this.sketch : this.sketch.framed(this.box, box),
@@ -395,10 +417,13 @@ export class Session {
       .reduce<ReadonlyArray<Point>>((_, mark) => mark.handles(), [])
       .map((spot) => spot.distance(at));
     const closest = Math.min(...spots);
-    return closest <= this.reach() && closest <= this.apart() / 3 ? spots.indexOf(closest) : -1;
+    const inside = this.sketch.picked().some((mark) => mark.bounds().holds(at));
+    // On a small mark the handles are close, and something has to be left to drag it by.
+    const reach = inside ? Math.max(this.apart() / 3, 4 * this.unit) : this.reach();
+    return closest <= Math.min(reach, this.reach()) ? spots.indexOf(closest) : -1;
   }
 
-  /** The least distance between handles of the picked mark: on a small one they are close. */
+  /** The least distance between handles of the picked mark. */
   private apart(): number {
     const spots = this.sketch
       .picked()

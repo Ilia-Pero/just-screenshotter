@@ -21,7 +21,7 @@ Takes a picture of a page and opens an editor to draw on it. Pictures stay on yo
 
 ## Description
 
-Captures the visible part of a page or the whole page and opens an editor in a new tab. Select an area, draw on it with a pencil, a line, an arrow, a frame, an oval or a marker, add text and numbers in circles, blur what should not be seen, then copy the picture or save it as PNG. A drawing can be moved, recolored, resized or deleted at any time.
+Captures the visible part of a page or the whole page and opens an editor in a new tab. Select an area, draw on it with a pencil, a line, an arrow, a frame, an oval or a marker, add text and numbers in circles, blur a part of the picture, then copy it or save it as PNG. Blurred text can sometimes be restored, so leave passwords and card numbers out of the area. A drawing can be moved, recolored, resized or deleted at any time.
 
 Shortcuts: Alt+Shift+S for the visible part, Alt+Shift+P for the whole page. The page is scrolled and captured in pieces; elements that stay fixed on the screen are kept on the first piece only. One picture holds up to 32,000 pixels of a page in height.
 
@@ -31,7 +31,7 @@ The extension looks at a page after you press its button or shortcut. Pictures s
 
 ## Описание
 
-Снимает видимую часть страницы или страницу целиком и открывает редактор в новой вкладке. Выделите область, порисуйте на ней карандашом, линией, стрелкой, рамкой, овалом или маркером, добавьте текст и числа в кружочках, размойте лишнее, затем скопируйте снимок или сохраните его в PNG. Нарисованное можно в любой момент передвинуть, перекрасить, изменить в размере или удалить.
+Снимает видимую часть страницы или страницу целиком и открывает редактор в новой вкладке. Выделите область, порисуйте на ней карандашом, линией, стрелкой, рамкой, овалом или маркером, добавьте текст и числа в кружочках, размойте часть снимка, затем скопируйте его или сохраните в PNG. Размытый текст иногда удаётся восстановить, поэтому пароли и номера карт не берите в область. Нарисованное можно в любой момент передвинуть, перекрасить, изменить в размере или удалить.
 
 Клавиши: Alt+Shift+S снимает видимую часть, Alt+Shift+P всю страницу. Страница прокручивается и снимается по частям; элементы, закреплённые на экране, остаются только на первой части. В один снимок помещается до 32 000 пикселей страницы по высоте.
 

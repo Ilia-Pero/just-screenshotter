@@ -8,14 +8,14 @@ New:
 - Blur of a part of the picture. Drawings and texts stay sharp over it. The wheel changes its strength.
 - Redo: Ctrl+Shift+Z, Ctrl+Y or a button.
 - The program checks spelling itself with the dictionaries of Windows, macOS or Ubuntu. Misspelt words are highlighted, and up to five corrections appear under the text; Tab puts in the first one. Before, a red line drawn by the system was not seen under red letters, a text opened again was not checked, and the corrections were only in the context menu.
-- Any language with a dictionary in the system is checked. Before, only Russian and English were.
+- Languages written in Latin, Cyrillic, Greek and Hebrew letters are checked if the system has a dictionary; on macOS, the languages of the system, English and Russian. Before, only Russian and English were.
 - The arrow keys move the selected drawing by 1 pixel, with Shift by 10.
 - With Shift, lines and arrows are horizontal, vertical or diagonal.
 - A text has a handle that changes the size of its letters.
 
 Changed:
 
-- A drag moves a drawing with any tool except the pencil and the marker. Hold Ctrl to draw over another drawing.
+- A drag moves a drawing with any tool except the pencil and the marker. Hold Ctrl to draw over another drawing. Blur is moved with its own tool or with none.
 - With the text tool a text can be dragged, and a click puts the caret where it was made. Before, the whole text was selected, and the next key erased it.
 - A click elsewhere only ends typing. Before, it also began another text.
 - Esc goes one step back: cancels a drag, deselects the drawing, puts the tool away, and only then closes the editor. Before, it closed the editor at once, and the drawings were lost.
@@ -23,6 +23,7 @@ Changed:
 
 Fixed:
 
+- On a white page the crosshair could not be seen on Windows. Now it is white with a black edge.
 - A text near the edge of the area was cut off in the picture. Now it moves away from the edge, and a line longer than the area is folded.
 - A click outside the area removed the area. Now it stays, and changes of the area can be undone.
 - A drawing dragged out of the area could not be brought back.

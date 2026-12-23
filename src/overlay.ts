@@ -43,7 +43,8 @@ function over(event: MouseEvent): boolean {
 /**
  * The editor: the screenshot on the canvas, the selection and the panels.
  * This is the only place where state changes: the current movement of the mouse and the mode.
- * unit is the number of screenshot pixels in one pixel of the window.
+ * unit is the number of screenshot pixels in one pixel of the window, aim is the crosshair as a
+ * value of the style.
  */
 export class Overlay implements Acts {
   private readonly desk: Desk;
@@ -51,6 +52,7 @@ export class Overlay implements Acts {
   private readonly unit: number;
   private readonly panels: Panels;
   private readonly typing: Typing;
+  private readonly aim: string;
   private readonly wheel = new Wheel();
   private gesture: Gesture;
   /** The session as it was when the mouse button was pressed. */
@@ -66,6 +68,7 @@ export class Overlay implements Acts {
     unit: number,
     panels: Panels,
     typing: Typing,
+    aim: string,
     gesture: Gesture,
     wanted: boolean,
   ) {
@@ -74,6 +77,7 @@ export class Overlay implements Acts {
     this.unit = unit;
     this.panels = panels;
     this.typing = typing;
+    this.aim = aim;
     this.gesture = gesture;
     this.before = gesture.now();
     this.wanted = wanted;
@@ -82,6 +86,7 @@ export class Overlay implements Acts {
   open(): void {
     const canvas = this.ctx.canvas;
     this.panels.build(this);
+    canvas.style.cursor = this.aim;
     canvas.addEventListener('mousedown', (event) => this.press(event));
     canvas.addEventListener('dblclick', (event) => this.reword(event));
     canvas.addEventListener('wheel', (event) => this.roll(event));
@@ -168,7 +173,8 @@ export class Overlay implements Acts {
       this.gesture = this.gesture.moved(this.spot(event), event.shiftKey);
       this.refresh();
     } else if (this.mode === 'idle') {
-      this.ctx.canvas.style.cursor = this.gesture.now().cursor(this.spot(event), over(event));
+      const cursor = this.gesture.now().cursor(this.spot(event), over(event));
+      this.ctx.canvas.style.cursor = cursor === 'crosshair' ? this.aim : cursor;
     }
   }
 
@@ -238,7 +244,7 @@ export class Overlay implements Acts {
       this.panels.hush();
     } else if (this.mode === 'idle' && session.picked()) {
       this.rest(session.released());
-    } else if (this.mode === 'idle' && session.marked() && session.strength() > 0) {
+    } else if (this.mode === 'idle' && session.strength() > 0) {
       this.panels.disarm();
     } else {
       this.leave();

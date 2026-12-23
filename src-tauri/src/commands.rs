@@ -238,13 +238,22 @@ pub fn speak(app: AppHandle, code: String) -> Result<HashMap<String, String>, St
     Ok(words())
 }
 
-/// Those of the words that are misspelt. macOS has to be asked in the main thread, and on the other
-/// systems the thread is left alone.
-#[cfg_attr(target_os = "macos", tauri::command)]
-#[cfg_attr(not(target_os = "macos"), tauri::command(async))]
+/// Those of the words that are misspelt. macOS has to be asked in the main thread.
+#[cfg(target_os = "macos")]
+#[tauri::command]
 #[allow(clippy::needless_pass_by_value)]
 pub fn mistakes(words: Vec<String>) -> Result<Vec<Mistake>, String> {
     screenshotter_spelling::mistakes(&words).map_err(|failure| failure.to_string())
+}
+
+/// Those of the words that are misspelt. The dictionaries are slow for a thread that others need.
+#[cfg(not(target_os = "macos"))]
+#[tauri::command]
+pub async fn mistakes(words: Vec<String>) -> Result<Vec<Mistake>, String> {
+    tauri::async_runtime::spawn_blocking(move || screenshotter_spelling::mistakes(&words))
+        .await
+        .map_err(|failure| failure.to_string())?
+        .map_err(|failure| failure.to_string())
 }
 
 /// Closes the editor on all monitors.

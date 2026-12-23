@@ -13,7 +13,7 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Ελληνικά](README.el.md) · [עברית](README.he.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Српски](README.sr.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Italiano** · [Беларуская](README.be.md) · [Қазақша](README.kk.md)
 
-![L’editor sopra una schermata di esempio: evidenziatore, ovale, freccia e testo](editor.png)
+![L’editor sopra una schermata di esempio: cornice, freccia, numeri nei cerchi, sfocatura e testo](editor.png)
 
 Con il tasto Print Screen il programma cattura tutti i monitor e apre un editor sopra lo schermo. Si seleziona un’area, ci si disegna e poi si copia, si salva o si invia l’immagine. La stessa area può essere registrata in video. Tra una schermata e l’altra resta in memoria un processo con un’icona nell’area di notifica.
 
@@ -32,7 +32,7 @@ Windows e macOS avvisano perché i file non hanno una firma a pagamento. GitHub 
 ## Funzioni
 
 - Disegno con matita, linea, freccia, cornice, ovale, evidenziatore e testo: otto colori, spessore da 1 a 72 pixel.
-- Numeri nei cerchi (ogni clic mette il successivo) e sfocatura di una parte dell’immagine. Durante la scrittura gli errori di ortografia vengono segnalati con i dizionari del sistema.
+- Numeri nei cerchi (ogni clic mette il successivo) e sfocatura di una parte dell’immagine. Durante la scrittura gli errori di ortografia vengono segnalati con i dizionari del sistema. Un testo sfocato a volte si può ricostruire: lasci le password fuori dall’area.
 - Un disegno può essere spostato, ricolorato, ridimensionato, riscritto o eliminato in qualsiasi momento.
 - L’immagine viene copiata, salvata in PNG o inviata al [tuo server](../server/README.md).
 - Video di un’area con l’audio del computer e il microfono: MP4 su Windows, MOV su macOS, WebM su Linux. Prima di macOS 13 si registra solo il microfono.
@@ -47,7 +47,7 @@ Windows e macOS avvisano perché i file non hanno una firma a pagamento. GitHub 
 | Schermata della finestra attiva, solo Windows | Alt + Print Screen | |
 | Video di un’area | Ctrl + Shift + Print Screen | ⌘⇧8 |
 
-I tasti si cambiano nelle impostazioni. Nell’editor Ctrl+C copia, Ctrl+S salva, Ctrl+Z annulla, Ctrl+Y ripristina, Esc chiude.
+I tasti si cambiano nelle impostazioni. Nell’editor Ctrl+C copia, Ctrl+S salva, Ctrl+Z annulla, Ctrl+Y ripristina, Esc torna indietro di un passo e alla fine chiude l’editor.
 
 ## Estensione per browser
 

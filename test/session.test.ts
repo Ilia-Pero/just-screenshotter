@@ -488,3 +488,27 @@ test('a click on a handle of the selection does not resize it', async () => {
   const clicked = await dragged(await framed(new Hand()), point(57, 37), point(57, 37), '');
   assert.equal(clicked.place().right(), 60);
 });
+
+test('the handle of a thin blurred part responds where it is drawn', async () => {
+  const thin = await dragged(await framed(blur), point(22, 20), point(40, 26), '');
+  assert.equal((await dragged(thin, point(44, 23), point(50, 23), '')).undone().marked(), true);
+});
+
+test('a flat drag outside does not take the selection away', async () => {
+  const flat = await dragged(await framed(new Hand()), point(70, 60), point(90, 60), '');
+  assert.equal(flat.place().width(), 50);
+});
+
+test('a number dragged out of the selection stays at its edge', async () => {
+  const placed = await dragged(await framed(numeral), point(30, 25), point(95, 25), '');
+  assert.equal(placed.equipped(new Hand()).cursor(point(59, 25), false) === 'crosshair', false);
+});
+
+test('a colour chosen after a blurred part is shown', async () => {
+  const blurred = await dragged(await framed(blur), point(20, 20), point(45, 30), '');
+  assert.equal(blurred.dyed('#ffffff').hue(), '#ffffff');
+});
+
+test('the same thickness adds nothing to undo', async () => {
+  assert.equal((await pointed()).thick(3).undone().begun(), false);
+});

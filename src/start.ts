@@ -1,3 +1,4 @@
+import { Aim } from './aim.ts';
 import type { Box } from './box.ts';
 import { brushes } from './brushes.ts';
 import { RED } from './colors.ts';
@@ -34,6 +35,7 @@ export function start(desk: Desk, root: HTMLElement, words: Words): Promise<void
     desk.opening(),
     desk.films(),
     desk.reads(),
+    new Aim().css(),
   ]).then((ready) => {
     const shot = ready[0];
     const sheet = shot.bounds();
@@ -48,6 +50,7 @@ export function start(desk: Desk, root: HTMLElement, words: Words): Promise<void
         unit,
         new Panels(root, words, unit, ready[1], ready[3], brushes(unit, ruler, shot)),
         new Entry(root, ctx.canvas, unit, desk, ready[4], ruler, sheet),
+        ready[5],
         new Rest(new Session(shot, opening.area, new Sketch([], []), new Hand(), RED, unit)),
         opening.film,
       ).open();

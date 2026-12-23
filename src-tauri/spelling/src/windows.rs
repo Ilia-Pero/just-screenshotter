@@ -2,8 +2,10 @@
 
 #![allow(unsafe_code)]
 
+use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Mutex, PoisonError};
-use std::thread;
+use std::thread::{self, JoinHandle};
+use std::time::Duration;
 
 use windows::core::{HSTRING, PWSTR};
 use windows::Win32::Globalization::{
@@ -22,30 +24,93 @@ use crate::Failure;
 /// Countries whose spelling is meant if a person has not said otherwise.
 const USUAL: [&str; 2] = ["en-US", "ru-RU"];
 
-/// Texts are looked up one at a time: Windows does not begin a new talk while it ends another one.
-static TURN: Mutex<()> = Mutex::new(());
+/// How long the dictionaries stay open after the last question. Opening them takes longer than all
+/// the questions about one text, and nothing should be left in memory after it.
+const REST: Duration = Duration::from_secs(20);
 
-/// Those of the words that are misspelt. The work is done in a thread of its own, which takes its
-/// COM with it, so between texts nothing is left in memory.
+/// The thread with the open dictionaries, if there is one.
+static READING: Mutex<Option<Reading>> = Mutex::new(None);
+
+type Answer = Result<Vec<Mistake>, Failure>;
+
+/// Words to look up, and where the answer is awaited.
+struct Question {
+    words: Vec<String>,
+    answer: Sender<Answer>,
+}
+
+/// Those of the words that are misspelt. Texts are looked up one at a time.
 ///
 /// # Errors
 ///
 /// Windows does not answer.
-pub fn mistakes(words: &[String]) -> Result<Vec<Mistake>, Failure> {
-    let _turn = TURN.lock().unwrap_or_else(PoisonError::into_inner);
-    let words = words.to_owned();
-    thread::spawn(move || {
-        // SAFETY: the thread is new, and COM is let go after the last object is.
-        unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) }.ok()?;
-        let found = shelf()
-            .map_err(Failure::from)
-            .and_then(|shelf| shelf.mistakes(&words));
+pub fn mistakes(words: &[String]) -> Answer {
+    let mut reading = READING.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(answer) = reading.as_ref().and_then(|open| open.asked(words)) {
+        return answer;
+    }
+    // Windows does not begin a new talk while it ends another one.
+    if let Some(over) = reading.take() {
+        over.ended();
+    }
+    reading
+        .insert(Reading::new())
+        .asked(words)
+        .unwrap_or_else(|| Err("Asking Windows about words has crashed".into()))
+}
+
+/// A thread with open dictionaries. It takes its COM with it when it ends.
+struct Reading {
+    questions: Sender<Question>,
+    thread: JoinHandle<()>,
+}
+
+impl Reading {
+    fn new() -> Reading {
+        let (questions, asked) = channel();
+        Reading {
+            questions,
+            thread: thread::spawn(move || answered(&asked)),
+        }
+    }
+
+    /// The answer, or nothing if the thread has ended.
+    fn asked(&self, words: &[String]) -> Option<Answer> {
+        let (answer, awaited) = channel();
+        let words = words.to_owned();
+        self.questions.send(Question { words, answer }).ok()?;
+        awaited.recv().ok()
+    }
+
+    /// Waits until the thread is gone.
+    fn ended(self) {
+        drop(self.questions);
+        // A thread that has crashed is gone as well.
+        let _ = self.thread.join();
+    }
+}
+
+/// Answers the questions until there are none for a while.
+fn answered(questions: &Receiver<Question>) {
+    // SAFETY: the thread is new, and COM is let go after the last object is.
+    let ready = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) }.ok();
+    let shelf = ready.clone().and_then(|()| shelf());
+    while let Ok(question) = questions.recv_timeout(REST) {
+        let answer = match &shelf {
+            Ok(open) => open.mistakes(&question.words),
+            Err(failure) => Err(failure.clone().into()),
+        };
+        // Nobody may be waiting any more.
+        let _ = question.answer.send(answer);
+        if shelf.is_err() {
+            break;
+        }
+    }
+    drop(shelf);
+    if ready.is_ok() {
         // SAFETY: this pairs with the call above, and the dictionaries are gone by now.
         unsafe { CoUninitialize() };
-        found
-    })
-    .join()
-    .map_err(|_| "Asking Windows about words has crashed")?
+    }
 }
 
 /// A dictionary of one language.

@@ -5,10 +5,16 @@ export const THICKEST = 72;
 /** How far the wheel has to go to change the thickness once, in pixels. */
 const NOTCH = 50;
 
-/** The thickness after the wheel has been turned by the notches: the thicker, the faster. */
+/**
+ * The thickness after the wheel has been turned by the notches: the thicker, the faster. What was
+ * pulled beyond the thickest by its handle does not jump back.
+ */
 export function turned(width: number, notches: number): number {
   const step = Math.max(1, Math.round(width / 10));
-  return Math.min(Math.max(Math.round(width) + notches * step, THINNEST), THICKEST);
+  return Math.min(
+    Math.max(Math.round(width) + notches * step, THINNEST),
+    Math.max(THICKEST, Math.round(width)),
+  );
 }
 
 /** A turn of the wheel as the window reports it. WheelEvent looks like this. */

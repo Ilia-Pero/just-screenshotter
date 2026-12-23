@@ -13,7 +13,7 @@
 
 [English](../README.md) · [Русский](README.ru.md) · **Español** · [Ελληνικά](README.el.md) · [עברית](README.he.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Српски](README.sr.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Беларуская](README.be.md) · [Қазақша](README.kk.md)
 
-![El editor sobre una pantalla de ejemplo: marcador, óvalo, flecha y texto](editor.png)
+![El editor sobre una pantalla de ejemplo: marco, flecha, números en círculos, desenfoque y texto](editor.png)
 
 Al pulsar Print Screen, el programa captura todos los monitores y abre un editor encima de la pantalla. Allí se selecciona un área, se dibuja sobre ella y se copia, guarda o envía la imagen. La misma área puede grabarse en vídeo. Entre capturas queda en memoria un proceso con un icono en la bandeja.
 
@@ -32,7 +32,7 @@ Windows y macOS avisan porque los archivos no tienen una firma de pago. GitHub l
 ## Funciones
 
 - Dibujo con lápiz, línea, flecha, marco, óvalo, marcador y texto: ocho colores, grosor de 1 a 72 píxeles.
-- Números en círculos (cada clic pone el siguiente) y desenfoque de una parte de la imagen. Al escribir, las faltas de ortografía se marcan con los diccionarios del sistema.
+- Números en círculos (cada clic pone el siguiente) y desenfoque de una parte de la imagen. Al escribir, las faltas de ortografía se marcan con los diccionarios del sistema. Un texto desenfocado a veces se puede recuperar: no incluya contraseñas en el área.
 - Lo dibujado se puede mover, cambiar de color o tamaño, volver a escribir o borrar en cualquier momento.
 - La imagen se copia, se guarda en PNG o se envía a [su propio servidor](../server/README.md).
 - Vídeo de un área con el sonido del ordenador y el micrófono: MP4 en Windows, MOV en macOS, WebM en Linux. Antes de macOS 13 solo se graba el micrófono.
@@ -47,7 +47,7 @@ Windows y macOS avisan porque los archivos no tienen una firma de pago. GitHub l
 | Captura de la ventana activa, solo Windows | Alt + Print Screen | |
 | Vídeo de un área | Ctrl + Shift + Print Screen | ⌘⇧8 |
 
-Las teclas se cambian en los ajustes. En el editor, Ctrl+C copia, Ctrl+S guarda, Ctrl+Z deshace, Ctrl+Y rehace y Esc cierra.
+Las teclas se cambian en los ajustes. En el editor, Ctrl+C copia, Ctrl+S guarda, Ctrl+Z deshace, Ctrl+Y rehace y Esc vuelve un paso atrás y, al final, cierra el editor.
 
 ## Extensión del navegador
 

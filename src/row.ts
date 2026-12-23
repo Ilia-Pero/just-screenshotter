@@ -18,12 +18,20 @@ export class Row {
 
   /**
    * The marks without the one at the index. If it was a number, the ones that go on from it step
-   * back, so that no number is missing. A row that a person has begun anew stays as it is.
+   * back, so that no number is missing. A row that a person has begun anew stays as it is, and so
+   * does one where the mark before shows the same number.
    */
   without(index: number): ReadonlyArray<Mark> {
+    const twin = this.marks
+      .slice(0, index)
+      .reduce<ReadonlyArray<number>>(
+        (last, mark) => (mark.numbers().length > 0 ? mark.numbers() : last),
+        [],
+      );
     let before = this.marks
       .slice(index, index + 1)
-      .reduce<ReadonlyArray<number>>((_, mark) => mark.numbers(), []);
+      .reduce<ReadonlyArray<number>>((_, mark) => mark.numbers(), [])
+      .filter((number) => twin.indexOf(number) < 0);
     return this.marks
       .slice(0, index)
       .concat(

@@ -13,7 +13,7 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Ελληνικά](README.el.md) · [עברית](README.he.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Српски](README.sr.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Беларуская](README.be.md) · [Қазақша](README.kk.md)
 
-![示例屏幕上的编辑器：荧光笔、椭圆、箭头和文字](editor.png)
+![示例屏幕上的编辑器：方框、箭头、圆圈数字、模糊和文字](editor.png)
 
 按下 Print Screen 后，程序会截取所有显示器，并在屏幕上打开编辑器。选择区域、在上面绘制，然后复制、保存或上传图片。同一区域也可以录制成视频。不截图时，内存中只保留一个带托盘图标的进程。
 
@@ -32,7 +32,7 @@
 ## 功能
 
 - 用铅笔、直线、箭头、方框、椭圆、荧光笔和文字绘制：八种颜色，粗细 1 到 72 像素。
-- 圆圈数字（每次点击放置下一个）和局部模糊。输入文字时，用系统词典标出拼写错误。
+- 圆圈数字（每次点击放置下一个）和局部模糊。输入文字时，用系统词典标出拼写错误。模糊的文字有时可以被还原，请不要把密码选进区域。
 - 已绘制的内容随时可以移动、改色、调整大小、重新输入文字或删除。
 - 图片可以复制、保存为 PNG，或上传到[您自己的服务器](../server/README.md)。
 - 录制区域视频，可包含电脑声音和麦克风：Windows 为 MP4，macOS 为 MOV，Linux 为 WebM。macOS 13 之前只录制麦克风。
@@ -47,7 +47,7 @@
 | 活动窗口截图（仅 Windows） | Alt + Print Screen | |
 | 区域视频 | Ctrl + Shift + Print Screen | ⌘⇧8 |
 
-快捷键可在设置中更改。在编辑器中，Ctrl+C 复制，Ctrl+S 保存，Ctrl+Z 撤销，Ctrl+Y 重做，Esc 关闭。
+快捷键可在设置中更改。在编辑器中，Ctrl+C 复制，Ctrl+S 保存，Ctrl+Z 撤销，Ctrl+Y 重做，Esc 后退一步，最后关闭编辑器。
 
 ## 浏览器扩展
 

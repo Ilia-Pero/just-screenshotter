@@ -43,3 +43,19 @@ test('a text is folded even where not a single letter fits', () => {
 test('a space at the end of a line does not begin another one', () => {
   assert.equal(folded('press \nhere', 5), 'press\nhere');
 });
+
+test('an emoji is not cut in half', () => {
+  assert.equal(folded('😀😀😀', 5), '😀😀\n😀');
+});
+
+test('a family of joined emoji stays together', () => {
+  assert.equal(folded('👩‍👧👩‍👧', 7), '👩‍👧\n👩‍👧');
+});
+
+test('a Japanese text is folded between its signs', () => {
+  assert.equal(folded('OK ボタンを押す', 6), 'OK ボタン\nを押す');
+});
+
+test('a line does not begin with a full stop', () => {
+  assert.equal(folded('押す。次', 2), '押\nす。\n次');
+});

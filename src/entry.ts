@@ -15,10 +15,14 @@ import { Point } from './point.ts';
 import type { Grammar } from './proof.ts';
 import { Proof } from './proof.ts';
 import type { Ruler } from './ruler.ts';
+import { LINE } from './label.ts';
 import type { Part, Typing, Written } from './shape.ts';
 import { Wheel, turned } from './thickness.ts';
 
-/** Keys of the editor that work while a text is typed, unless the text needs them itself. */
+/**
+ * Keys of the editor that work while a text is typed, unless the text needs them itself. changed
+ * tells whether something has been typed: then it is what Ctrl+Z undoes, even in an empty field.
+ */
 const PASSED = [
   { key: LETTER_S, needed: (): boolean => false },
   { key: LETTER_U, needed: (): boolean => false },
@@ -26,8 +30,15 @@ const PASSED = [
     key: LETTER_C,
     needed: (field: HTMLTextAreaElement): boolean => field.selectionStart !== field.selectionEnd,
   },
-  { key: LETTER_Z, needed: (field: HTMLTextAreaElement): boolean => field.value !== '' },
+  {
+    key: LETTER_Z,
+    needed: (field: HTMLTextAreaElement, changed: boolean): boolean =>
+      changed || field.value !== '',
+  },
 ];
+
+/** The code of any key while a sign is being composed. Safari does not tell it otherwise. */
+const COMPOSING = 229;
 
 /**
  * The field over the screenshot where a label is typed. It is as large as its text, and stays within
@@ -88,6 +99,7 @@ export class Entry implements Typing {
       let place = at;
       // Removing the field fires blur, so the second call has to be ignored.
       let open = true;
+      let changed = false;
       const fit = (): void => {
         place = this.fit(field, at, pen.times(1));
         proof.show();
@@ -97,14 +109,16 @@ export class Entry implements Typing {
           open = false;
           document.removeEventListener('mousedown', outside, true);
           document.removeEventListener('wheel', roll, true);
+          const size = pen.times(1);
+          const typed = field.value.replace(/\s+$/, '');
+          const folded = new Fold(typed, this.area.width(), size, this.ruler).folded();
           resolve({
-            text: new Fold(
-              field.value.replace(/\s+$/, ''),
-              this.area.width(),
-              pen.times(1),
-              this.ruler,
-            ).folded(),
-            at: place,
+            text: folded,
+            // The browser may have folded it otherwise, and then it is not as tall as in the field.
+            at:
+              folded === typed
+                ? place
+                : this.spot(at, this.long(folded, size), folded.split('\n').length * LINE * size),
             ink: pen,
           });
           proof.close();
@@ -124,8 +138,11 @@ export class Entry implements Typing {
       const roll = (event: WheelEvent): void => {
         event.preventDefault();
         event.stopPropagation();
-        pen = pen.thick(turned(pen.times(1 / this.unit), -wheel.notches(event)) * this.unit);
-        fit();
+        const notches = wheel.notches(event);
+        if (notches !== 0) {
+          pen = pen.thick(turned(pen.times(1 / this.unit), -notches) * this.unit);
+          fit();
+        }
       };
       field.className = 'entry';
       field.rows = 1;
@@ -133,11 +150,19 @@ export class Entry implements Typing {
       field.spellcheck = !this.reads;
       field.value = text;
       field.style.color = ink.css();
-      field.addEventListener('input', fit);
+      field.addEventListener('input', () => {
+        changed = true;
+        fit();
+      });
       field.addEventListener('keydown', (event) => {
+        // The key belongs to the window where Japanese, Chinese or Korean signs are chosen.
+        if (event.isComposing || event.keyCode === COMPOSING) {
+          event.stopPropagation();
+          return;
+        }
         const held = event.ctrlKey || event.metaKey;
         const entered = ENTER.struck(event) || PAD_ENTER.struck(event);
-        if (held && PASSED.some((one) => one.key.struck(event) && !one.needed(field))) {
+        if (held && PASSED.some((one) => one.key.struck(event) && !one.needed(field, changed))) {
           // The text is ended, and the key goes on to the editor.
           finish();
           return;
@@ -169,28 +194,39 @@ export class Entry implements Typing {
   }
 
   /**
-   * Makes the field as large as its text with letters of the given size, and puts it at the point,
-   * or as close to it as the area allows. The result is where the text begins.
+   * Makes the field as large as its text with letters of the given size, but not larger than the
+   * area, and puts it at the point, or as close to it as the area allows. The result is where the
+   * text begins.
    */
   private fit(field: HTMLTextAreaElement, at: Point, size: number): Point {
     const most = this.area.width();
-    const long = Math.max(
-      ...field.value.split('\n').map((line) => this.ruler.width(line, size)),
-    );
+    const long = this.long(field.value, size);
     const style = field.style;
     style.fontSize = `${size / this.unit}px`;
     style.whiteSpace = long > most ? 'pre-wrap' : 'pre';
     // Behind the last letter there is room for the next one.
     style.width = `${(long > most ? most : long + size) / this.unit}px`;
     style.height = '0';
-    style.height = `${field.scrollHeight}px`;
-    const text = new Point(
-      Math.min(long, most),
-      Math.min(field.scrollHeight * this.unit, this.area.height()),
+    const tall = Math.min(field.scrollHeight, this.area.height() / this.unit);
+    style.height = `${tall}px`;
+    const spot = this.spot(at, long, tall * this.unit);
+    style.left = `${spot.x / this.unit}px`;
+    style.top = `${spot.y / this.unit}px`;
+    return spot;
+  }
+
+  /** The width of the longest line. */
+  private long(text: string, size: number): number {
+    return Math.max(...text.split('\n').map((line) => this.ruler.width(line, size)));
+  }
+
+  /** The place for a text of the size, the closest to the point where all of it is in the area. */
+  private spot(at: Point, width: number, height: number): Point {
+    const size = new Point(
+      Math.min(width, this.area.width()),
+      Math.min(height, this.area.height()),
     );
-    const box = new Box(at, at.plus(text)).inside(this.area);
-    style.left = `${box.left() / this.unit}px`;
-    style.top = `${box.top() / this.unit}px`;
+    const box = new Box(at, at.plus(size)).inside(this.area);
     return new Point(Math.round(box.left()), Math.round(box.top()));
   }
 }

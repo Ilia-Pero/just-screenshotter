@@ -31,7 +31,7 @@ Windows e macOS avvisano perché i file non hanno una firma a pagamento. GitHub 
 
 ## Funzioni
 
-- Disegno con matita, linea, freccia, cornice, ovale, evidenziatore e testo: otto colori, spessore da 1 a 72 pixel.
+- Disegno con matita, linea, freccia, cornice, ovale, evidenziatore e testo: otto colori, linee spesse da 1 a 72 pixel, lettere alte da 8 a 72 pixel.
 - Numeri nei cerchi (ogni clic mette il successivo) e sfocatura di una parte dell’immagine. Durante la scrittura gli errori di ortografia vengono segnalati con i dizionari del sistema. Un testo sfocato a volte si può ricostruire: lasci le password fuori dall’area.
 - Un disegno può essere spostato, ricolorato, ridimensionato, riscritto o eliminato in qualsiasi momento.
 - L’immagine viene copiata, salvata in PNG o inviata al [tuo server](../server/README.md).

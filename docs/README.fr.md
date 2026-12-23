@@ -31,7 +31,7 @@ Windows et macOS affichent un avertissement parce que les fichiers n’ont pas d
 
 ## Fonctions
 
-- Dessin au crayon, ligne, flèche, cadre, ovale, marqueur et texte : huit couleurs, épaisseur de 1 à 72 pixels.
+- Dessin au crayon, ligne, flèche, cadre, ovale, marqueur et texte : huit couleurs, lignes de 1 à 72 pixels d’épaisseur, lettres de 8 à 72 pixels de haut.
 - Numéros dans des cercles (chaque clic pose le suivant) et flou d’une partie de l’image. Pendant la saisie, les fautes d’orthographe sont signalées à l’aide des dictionnaires du système. Un texte flouté peut parfois être reconstitué : laissez les mots de passe hors de la zone.
 - Un dessin peut être déplacé, recoloré, redimensionné, réécrit ou supprimé à tout moment.
 - L’image est copiée, enregistrée en PNG ou envoyée sur [votre serveur](../server/README.md).

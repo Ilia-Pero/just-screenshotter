@@ -31,7 +31,7 @@ Windows und macOS warnen, weil die Dateien keine bezahlte Signatur haben. GitHub
 
 ## Funktionen
 
-- Zeichnen mit Stift, Linie, Pfeil, Rahmen, Oval, Marker und Text: acht Farben, Stärke von 1 bis 72 Pixel.
+- Zeichnen mit Stift, Linie, Pfeil, Rahmen, Oval, Marker und Text: acht Farben, Linien von 1 bis 72 Pixel Stärke, Buchstaben von 8 bis 72 Pixel Höhe.
 - Zahlen in Kreisen (jeder Klick setzt die nächste) und Weichzeichnen eines Bildteils. Beim Tippen werden Rechtschreibfehler mit den Wörterbüchern des Systems markiert. Weichgezeichneter Text lässt sich manchmal wiederherstellen: Passwörter besser gar nicht aufnehmen.
 - Gezeichnetes lässt sich jederzeit verschieben, umfärben, in der Größe ändern, neu tippen oder löschen.
 - Das Bild wird kopiert, als PNG gespeichert oder auf [Ihren eigenen Server](../server/README.md) geladen.

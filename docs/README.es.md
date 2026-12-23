@@ -31,7 +31,7 @@ Windows y macOS avisan porque los archivos no tienen una firma de pago. GitHub l
 
 ## Funciones
 
-- Dibujo con lápiz, línea, flecha, marco, óvalo, marcador y texto: ocho colores, grosor de 1 a 72 píxeles.
+- Dibujo con lápiz, línea, flecha, marco, óvalo, marcador y texto: ocho colores, líneas de 1 a 72 píxeles de grosor, letras de 8 a 72 píxeles de alto.
 - Números en círculos (cada clic pone el siguiente) y desenfoque de una parte de la imagen. Al escribir, las faltas de ortografía se marcan con los diccionarios del sistema. Un texto desenfocado a veces se puede recuperar: no incluya contraseñas en el área.
 - Lo dibujado se puede mover, cambiar de color o tamaño, volver a escribir o borrar en cualquier momento.
 - La imagen se copia, se guarda en PNG o se envía a [su propio servidor](../server/README.md).

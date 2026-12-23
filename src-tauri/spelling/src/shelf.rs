@@ -256,8 +256,8 @@ mod tests {
     #[test]
     fn corrects_every_wrong_part_of_compound() {
         assert_eq!(
-            mistakes(&shelf(&[("en-US", "known")]), "knwon-konwn")[0].better[0],
-            "known-known"
+            mistakes(&shelf(&[("en-US", "world")]), "wrold-wrold")[0].better[0],
+            "world-world"
         );
     }
 

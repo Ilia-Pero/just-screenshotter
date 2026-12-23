@@ -5,8 +5,8 @@
 const LANGUAGES: [(Alphabet, &str); 4] = [
     (
         Alphabet::Latin,
-        "az bs ca cs da de en es et eu fi fr ga gl hr hu id is it lt lv ms nb nl nn no pl pt ro sk \
-         sl sq sv tr vi",
+        "af az bs ca cs cy da de en eo es et eu fi fr ga gl hr hu id is it lt lv ms nb nl nn no pl \
+         pt ro sk sl sq sv sw tr vi",
     ),
     (Alphabet::Cyrillic, "ba be bg kk ky mk mn ru sr tg tt uk"),
     (Alphabet::Greek, "el"),

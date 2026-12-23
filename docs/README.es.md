@@ -32,6 +32,7 @@ Windows y macOS avisan porque los archivos no tienen una firma de pago. GitHub l
 ## Funciones
 
 - Dibujo con lápiz, línea, flecha, marco, óvalo, marcador y texto: ocho colores, grosor de 1 a 72 píxeles.
+- Números en círculos (cada clic pone el siguiente) y desenfoque de una parte de la imagen. Al escribir, las faltas de ortografía se marcan con los diccionarios del sistema.
 - Lo dibujado se puede mover, cambiar de color o tamaño, volver a escribir o borrar en cualquier momento.
 - La imagen se copia, se guarda en PNG o se envía a [su propio servidor](../server/README.md).
 - Vídeo de un área con el sonido del ordenador y el micrófono: MP4 en Windows, MOV en macOS, WebM en Linux. Antes de macOS 13 solo se graba el micrófono.
@@ -46,7 +47,7 @@ Windows y macOS avisan porque los archivos no tienen una firma de pago. GitHub l
 | Captura de la ventana activa, solo Windows | Alt + Print Screen | |
 | Vídeo de un área | Ctrl + Shift + Print Screen | ⌘⇧8 |
 
-Las teclas se cambian en los ajustes. En el editor, Ctrl+C copia, Ctrl+S guarda, Ctrl+Z deshace y Esc cierra.
+Las teclas se cambian en los ajustes. En el editor, Ctrl+C copia, Ctrl+S guarda, Ctrl+Z deshace, Ctrl+Y rehace y Esc cierra.
 
 ## Extensión del navegador
 

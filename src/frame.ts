@@ -23,6 +23,10 @@ export class Frame implements Draft, Mark {
     return this.from.distance(this.to) < 1;
   }
 
+  lower(): boolean {
+    return false;
+  }
+
   paint(ctx: CanvasRenderingContext2D): void {
     ctx.save();
     this.ink.soak(ctx);
@@ -89,5 +93,13 @@ export class Frame implements Draft, Mark {
 
   retyped(): Promise<Mark> {
     return Promise.resolve(this);
+  }
+
+  numbers(): ReadonlyArray<number> {
+    return [];
+  }
+
+  numbered(): Mark {
+    return this;
   }
 }

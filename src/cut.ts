@@ -1,14 +1,14 @@
 import type { Box } from './box.ts';
-import type { Shape } from './shape.ts';
+import type { Paint } from './shape.ts';
 import type { Shot } from './shot.ts';
 
 /** The selected part of the screenshot together with what is drawn on it. */
 export class Cut {
   private readonly shot: Shot;
   private readonly box: Box;
-  private readonly sketch: Shape;
+  private readonly sketch: Paint;
 
-  constructor(shot: Shot, box: Box, sketch: Shape) {
+  constructor(shot: Shot, box: Box, sketch: Paint) {
     this.shot = shot;
     this.box = box;
     this.sketch = sketch;

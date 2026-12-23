@@ -32,6 +32,7 @@ Windows und macOS warnen, weil die Dateien keine bezahlte Signatur haben. GitHub
 ## Funktionen
 
 - Zeichnen mit Stift, Linie, Pfeil, Rahmen, Oval, Marker und Text: acht Farben, Stärke von 1 bis 72 Pixel.
+- Zahlen in Kreisen (jeder Klick setzt die nächste) und Weichzeichnen eines Bildteils. Beim Tippen werden Rechtschreibfehler mit den Wörterbüchern des Systems markiert.
 - Gezeichnetes lässt sich jederzeit verschieben, umfärben, in der Größe ändern, neu tippen oder löschen.
 - Das Bild wird kopiert, als PNG gespeichert oder auf [Ihren eigenen Server](../server/README.md) geladen.
 - Video eines Bereichs mit Ton des Computers und Mikrofon: MP4 unter Windows, MOV unter macOS, WebM unter Linux. Vor macOS 13 wird nur das Mikrofon aufgenommen.
@@ -46,7 +47,7 @@ Windows und macOS warnen, weil die Dateien keine bezahlte Signatur haben. GitHub
 | Screenshot des aktiven Fensters, nur Windows | Alt + Print Screen | |
 | Video eines Bereichs | Ctrl + Shift + Print Screen | ⌘⇧8 |
 
-Die Tasten lassen sich in den Einstellungen ändern. Im Editor kopiert Strg+C, Strg+S speichert, Strg+Z macht rückgängig, Esc schließt.
+Die Tasten lassen sich in den Einstellungen ändern. Im Editor kopiert Strg+C, Strg+S speichert, Strg+Z macht rückgängig, Strg+Y stellt wieder her, Esc schließt.
 
 ## Browser-Erweiterung
 

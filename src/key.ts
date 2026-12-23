@@ -52,12 +52,18 @@ export class Letter implements Strike {
 export const ESCAPE = new Key('Escape', 27);
 export const ENTER = new Key('Enter', 13);
 export const PAD_ENTER = new Key('NumpadEnter', 13);
+export const TAB = new Key('Tab', 9);
 export const DELETE = new Key('Delete', 46);
 export const BACKSPACE = new Key('Backspace', 8);
 export const LETTER_C = new Letter('C');
 export const LETTER_S = new Letter('S');
 export const LETTER_U = new Letter('U');
+export const LETTER_Y = new Letter('Y');
 export const LETTER_Z = new Letter('Z');
+export const LEFT = new Key('ArrowLeft', 37);
+export const UP = new Key('ArrowUp', 38);
+export const RIGHT = new Key('ArrowRight', 39);
+export const DOWN = new Key('ArrowDown', 40);
 
 /** Keys a text is edited with while Ctrl is held. */
 const EDITING: ReadonlyArray<Strike> = [
@@ -65,7 +71,7 @@ const EDITING: ReadonlyArray<Strike> = [
   LETTER_C,
   new Letter('V'),
   new Letter('X'),
-  new Letter('Y'),
+  LETTER_Y,
   LETTER_Z,
   ENTER,
   PAD_ENTER,
@@ -74,10 +80,10 @@ const EDITING: ReadonlyArray<Strike> = [
   new Key('Insert', 45),
   new Key('Home', 36),
   new Key('End', 35),
-  new Key('ArrowLeft', 37),
-  new Key('ArrowUp', 38),
-  new Key('ArrowRight', 39),
-  new Key('ArrowDown', 40),
+  LEFT,
+  UP,
+  RIGHT,
+  DOWN,
 ];
 
 /** A press of a key together with the ones that are held. */

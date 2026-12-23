@@ -1,129 +1,171 @@
-//! Spelling on Windows: the web view asks the spell checker of Windows.
+//! Dictionaries of Windows. It has those of the languages a person has added to the system.
 
 #![allow(unsafe_code)]
 
-use std::fs;
-use std::io::ErrorKind;
-use std::path::PathBuf;
+use std::sync::{Mutex, PoisonError};
 use std::thread;
 
-use windows::core::{BOOL, HSTRING};
-use windows::Win32::Globalization::{ISpellCheckerFactory, SpellCheckerFactory};
+use windows::core::{HSTRING, PWSTR};
+use windows::Win32::Globalization::{
+    GetUserPreferredUILanguages, ISpellChecker, ISpellCheckerFactory, SpellCheckerFactory,
+    MUI_LANGUAGE_NAME,
+};
 use windows::Win32::System::Com::{
-    CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED,
+    CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, IEnumString,
+    CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED,
 };
 
-use crate::profile::Profile;
+use crate::alphabet::chosen;
+use crate::shelf::{Dictionary, Mistake, Shelf};
 use crate::Failure;
 
-/// Languages as Windows calls them, and as the web view does.
-const LANGUAGES: [(&str, &str); 2] = [("ru-RU", "ru"), ("en-US", "en-US")];
+/// Countries whose spelling is meant if a person has not said otherwise.
+const USUAL: [&str; 2] = ["en-US", "ru-RU"];
 
-/// Spelling in windows of the program.
-pub struct Spelling {
-    folder: PathBuf,
-}
+/// Texts are looked up one at a time: Windows does not begin a new talk while it ends another one.
+static TURN: Mutex<()> = Mutex::new(());
 
-impl Spelling {
-    /// The folder is the one where the program keeps its local data.
-    #[must_use]
-    pub fn new(folder: PathBuf) -> Spelling {
-        Spelling { folder }
-    }
-
-    /// Makes the web view check Russian and English besides the language of the system. Call it
-    /// before the first window. Only languages Windows knows are added: for the others the web view
-    /// would look for a dictionary on the internet.
-    ///
-    /// # Errors
-    ///
-    /// The settings of the web view are not read or not written.
-    pub fn wake(&self) -> Result<(), Failure> {
-        let path = self.folder.join("EBWebView/Default/Preferences");
-        let text = match fs::read_to_string(&path) {
-            Ok(text) => text,
-            Err(failure) if failure.kind() == ErrorKind::NotFound => "{}".to_owned(),
-            Err(failure) => return Err(failure.into()),
-        };
-        let profile = Profile::read(&text)?;
-        if profile.checks(&LANGUAGES.map(|(_, code)| code)) {
-            return Ok(());
-        }
-        let known = known()?;
-        if known.is_empty() || profile.checks(&known) {
-            return Ok(());
-        }
-        let draft = path.with_extension("new");
-        if let Some(folder) = path.parent() {
-            fs::create_dir_all(folder)?;
-        }
-        fs::write(&draft, profile.with(&known))?;
-        Ok(fs::rename(draft, path)?)
-    }
-}
-
-/// Languages that Windows can check. In a thread of its own, which takes its COM with it.
-fn known() -> Result<Vec<&'static str>, Failure> {
-    thread::spawn(|| {
+/// Those of the words that are misspelt. The work is done in a thread of its own, which takes its
+/// COM with it, so between texts nothing is left in memory.
+///
+/// # Errors
+///
+/// Windows does not answer.
+pub fn mistakes(words: &[String]) -> Result<Vec<Mistake>, Failure> {
+    let _turn = TURN.lock().unwrap_or_else(PoisonError::into_inner);
+    let words = words.to_owned();
+    thread::spawn(move || {
         // SAFETY: the thread is new, and COM is let go after the last object is.
         unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) }.ok()?;
-        let asked = asked();
-        // SAFETY: this pairs with the call above.
+        let found = shelf()
+            .map_err(Failure::from)
+            .and_then(|shelf| shelf.mistakes(&words));
+        // SAFETY: this pairs with the call above, and the dictionaries are gone by now.
         unsafe { CoUninitialize() };
-        asked
+        found
     })
     .join()
-    .map_err(|_| "Asking Windows about languages has crashed")?
-    .map_err(Failure::from)
+    .map_err(|_| "Asking Windows about words has crashed")?
 }
 
-fn asked() -> windows::core::Result<Vec<&'static str>> {
-    // SAFETY: COM is ready in this thread, and the object is let go at the end.
+/// A dictionary of one language.
+struct Checker(ISpellChecker);
+
+impl Dictionary for Checker {
+    fn holds(&self, word: &str) -> Result<bool, Failure> {
+        // SAFETY: the word lives until the call returns.
+        let errors = unsafe { self.0.Check(&HSTRING::from(word)) }?;
+        let mut error = None;
+        // SAFETY: the place for the answer is alive. Without an error in it the word is right.
+        let _ = unsafe { errors.Next(&raw mut error) };
+        Ok(error.is_none())
+    }
+
+    fn better(&self, word: &str) -> Result<Vec<String>, Failure> {
+        // SAFETY: the word lives until the call returns.
+        Ok(listed(&unsafe { self.0.Suggest(&HSTRING::from(word)) }?))
+    }
+}
+
+/// All dictionaries, one for every language. COM has to be ready in this thread.
+fn shelf() -> windows::core::Result<Shelf<Checker>> {
+    // SAFETY: COM is ready.
     let factory: ISpellCheckerFactory =
         unsafe { CoCreateInstance(&SpellCheckerFactory, None, CLSCTX_INPROC_SERVER) }?;
-    Ok(LANGUAGES
+    // SAFETY: the factory is alive.
+    let tags = listed(&unsafe { factory.SupportedLanguages() }?);
+    let wishes: Vec<String> = spoken()
         .into_iter()
-        .filter(|(tag, _)| {
+        .chain(USUAL.map(str::to_owned))
+        .collect();
+    chosen(&tags, &wishes)
+        .into_iter()
+        .map(|tag| {
             // SAFETY: the tag lives until the call returns.
-            unsafe { factory.IsSupported(&HSTRING::from(*tag)) }.is_ok_and(BOOL::as_bool)
+            let checker = unsafe { factory.CreateSpellChecker(&HSTRING::from(&tag)) }?;
+            Ok((tag, Checker(checker)))
         })
-        .map(|(_, code)| code)
-        .collect())
+        .collect::<windows::core::Result<Vec<_>>>()
+        .map(Shelf::new)
+}
+
+/// Languages in which Windows speaks to the person. Nothing if it does not tell.
+fn spoken() -> Vec<String> {
+    let mut count = 0;
+    let mut size = 0;
+    // SAFETY: without a place for the names Windows only tells how much room they need.
+    let asked = unsafe {
+        GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &raw mut count, None, &raw mut size)
+    };
+    let mut names = vec![0_u16; size as usize];
+    if asked.is_err() || names.is_empty() {
+        return Vec::new();
+    }
+    let place = Some(PWSTR(names.as_mut_ptr()));
+    // SAFETY: the place is as large as Windows has asked for.
+    match unsafe {
+        GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &raw mut count, place, &raw mut size)
+    } {
+        Ok(()) => names
+            .split(|sign| *sign == 0)
+            .filter(|name| !name.is_empty())
+            .map(String::from_utf16_lossy)
+            .collect(),
+        Err(_) => Vec::new(),
+    }
+}
+
+/// The strings that Windows gives one by one.
+fn listed(strings: &IEnumString) -> Vec<String> {
+    let mut all = Vec::new();
+    loop {
+        let mut one = [PWSTR::null()];
+        let mut count = 0;
+        // SAFETY: there is room for one string. At the end of the list none is given.
+        let _ = unsafe { strings.Next(&mut one, Some(&raw mut count)) };
+        if count == 0 || one[0].is_null() {
+            return all;
+        }
+        // SAFETY: Windows has given a string with a zero at its end.
+        all.push(String::from_utf16_lossy(unsafe { one[0].as_wide() }));
+        // SAFETY: the string belongs to the one who has asked for it, and is not used any more.
+        unsafe { CoTaskMemFree(Some(one[0].0.cast())) };
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::fs;
+    use super::mistakes;
 
-    use super::{known, Spelling};
+    /// Whether Windows has the dictionary. The machines of GitHub have the English one only.
+    fn has(word: &str, wrong: &str) -> bool {
+        mistakes(&[word.to_owned()]).unwrap().is_empty()
+            && !mistakes(&[wrong.to_owned()]).unwrap().is_empty()
+    }
 
     #[test]
-    fn begins_settings_of_web_view() {
-        let folder = tempfile::tempdir().unwrap();
-        Spelling::new(folder.path().to_owned()).wake().unwrap();
+    fn leaves_right_words_alone() {
         assert_eq!(
-            folder.path().join("EBWebView/Default/Preferences").exists(),
-            !known().unwrap().is_empty()
+            mistakes(&["world".to_owned(), "привет".to_owned()])
+                .unwrap()
+                .len(),
+            0
         );
     }
 
     #[test]
-    fn leaves_ready_settings_alone() {
-        let folder = tempfile::tempdir().unwrap();
-        let path = folder.path().join("EBWebView/Default/Preferences");
-        let text = r#"{"spellcheck": {"forced_dictionaries": ["ru", "en-US"]}}"#;
-        fs::create_dir_all(path.parent().unwrap()).unwrap();
-        fs::write(&path, text).unwrap();
-        Spelling::new(folder.path().to_owned()).wake().unwrap();
-        assert_eq!(fs::read_to_string(path).unwrap(), text);
+    fn offers_world_for_swapped_letters() {
+        assert!(
+            !has("world", "wrold")
+                || mistakes(&["wrold".to_owned()]).unwrap()[0].better[0] == "world"
+        );
     }
 
     #[test]
-    fn does_not_touch_broken_settings() {
-        let folder = tempfile::tempdir().unwrap();
-        let path = folder.path().join("EBWebView/Default/Preferences");
-        fs::create_dir_all(path.parent().unwrap()).unwrap();
-        fs::write(&path, "{").unwrap();
-        assert!(Spelling::new(folder.path().to_owned()).wake().is_err());
+    fn offers_russian_word() {
+        assert!(
+            !has("привет", "превет")
+                || mistakes(&["превет".to_owned()]).unwrap()[0].better[0] == "привет"
+        );
     }
 }

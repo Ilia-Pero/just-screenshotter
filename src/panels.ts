@@ -20,6 +20,7 @@ export interface Acts {
   share(): void;
   leave(): void;
   undo(): void;
+  redo(): void;
   drop(): void;
   equip(tool: Tool): void;
   dye(color: string): void;
@@ -43,7 +44,9 @@ interface Swatch {
 
 /** A key combination the way this system writes it. */
 function chord(letter: string): string {
-  return /Mac/.test(navigator.platform) ? ` (⌘${letter})` : ` (Ctrl+${letter})`;
+  return /Mac/.test(navigator.platform)
+    ? ` (${letter.replace('Shift+', '⇧')})`.replace(/(\w\))$/, '⌘$1')
+    : ` (Ctrl+${letter})`;
 }
 
 /**
@@ -73,6 +76,7 @@ export class Panels {
   private readonly slider = element('input', 'slider');
   private readonly width = element('span', 'width');
   private readonly undo = button(ICONS.undo);
+  private readonly redo = button(ICONS.redo);
   private readonly drop = button(ICONS.drop);
   private readonly gauge = button(ICONS.thickness);
   private readonly swatches: Swatch[] = [];
@@ -110,8 +114,10 @@ export class Panels {
     this.tools.appendChild(this.widthWell(acts));
     this.tools.appendChild(element('div', 'rule'));
     connected(this.undo, () => acts.undo());
+    connected(this.redo, () => acts.redo());
     connected(this.drop, () => acts.drop());
     this.tools.appendChild(this.signed(this.undo, 'undo', chord('Z')));
+    this.tools.appendChild(this.signed(this.redo, 'redo', chord('Shift+Z')));
     this.tools.appendChild(this.signed(this.drop, 'drop', ' (Delete)'));
     this.actionKeys(acts).forEach((key) => this.actions.appendChild(key));
     [this.badge, this.hint, this.alarm, this.notice, this.tools, this.actions].forEach((node) =>
@@ -135,6 +141,7 @@ export class Panels {
   show(session: Session, dragging: boolean): void {
     const box = session.place();
     this.undo.disabled = !session.begun();
+    this.redo.disabled = !session.regretted();
     this.drop.disabled = !session.picked();
     this.dot.style.background = session.hue();
     this.swatches.forEach((swatch) => {
@@ -161,6 +168,18 @@ export class Panels {
   hush(): void {
     this.alarm.classList.add('hidden');
     [this.colors, this.widths, this.filming].forEach((sheet) => this.fold(sheet, false));
+  }
+
+  /** True if a button has opened something. */
+  opened(): boolean {
+    return [this.colors, this.widths, this.filming].some((sheet) =>
+      sheet.classList.contains('open'),
+    );
+  }
+
+  /** Puts the drawing tool away, as a second click on its button does. */
+  disarm(): void {
+    Array.from(this.tools.querySelectorAll<HTMLElement>('.key.on')).forEach((key) => key.click());
   }
 
   complain(error: unknown): void {

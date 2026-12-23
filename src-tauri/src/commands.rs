@@ -6,6 +6,7 @@ use std::thread;
 use chrono::Local;
 use screenshotter_film::{Area, Camera, Native, Order};
 use screenshotter_phrase::{Language, Phrase, LANGUAGES};
+use screenshotter_spelling::Mistake;
 use screenshotter_store::{Failure, Listened};
 use screenshotter_upload::Server;
 use serde::{Deserialize, Serialize};
@@ -235,6 +236,15 @@ pub fn languages(app: AppHandle) -> Result<Vec<Tongue>, String> {
 pub fn speak(app: AppHandle, code: String) -> Result<HashMap<String, String>, String> {
     tray::speak(&app, &code).map_err(|failure| failure.to_string())?;
     Ok(words())
+}
+
+/// Those of the words that are misspelt. macOS has to be asked in the main thread, and on the other
+/// systems the thread is left alone.
+#[cfg_attr(target_os = "macos", tauri::command)]
+#[cfg_attr(not(target_os = "macos"), tauri::command(async))]
+#[allow(clippy::needless_pass_by_value)]
+pub fn mistakes(words: Vec<String>) -> Result<Vec<Mistake>, String> {
+    screenshotter_spelling::mistakes(&words).map_err(|failure| failure.to_string())
 }
 
 /// Closes the editor on all monitors.

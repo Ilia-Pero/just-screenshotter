@@ -20,6 +20,10 @@ export class Caption implements Draft {
     return true;
   }
 
+  lower(): boolean {
+    return false;
+  }
+
   paint(): void {
     // Nothing to draw until the text is typed: Typing shows the input field.
   }
@@ -29,6 +33,6 @@ export class Caption implements Draft {
   }
 
   settled(typing: Typing): Promise<Mark> {
-    return new Label(this.at, '', this.ink, this.ruler).retyped(typing);
+    return new Label(this.at, '', this.ink, this.ruler).retyped(typing, this.at);
   }
 }

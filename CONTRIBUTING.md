@@ -26,8 +26,8 @@ Code for other systems can be checked on any machine:
 
 ```sh
 rustup target add x86_64-unknown-linux-gnu x86_64-apple-darwin
-cargo clippy --manifest-path src-tauri/Cargo.toml -p screenshotter-capture -p screenshotter-film --target x86_64-unknown-linux-gnu
-cargo clippy --manifest-path src-tauri/Cargo.toml -p screenshotter-capture -p screenshotter-film --target x86_64-apple-darwin
+cargo clippy --manifest-path src-tauri/Cargo.toml -p screenshotter-capture -p screenshotter-film -p screenshotter-spelling --target x86_64-unknown-linux-gnu
+cargo clippy --manifest-path src-tauri/Cargo.toml -p screenshotter-capture -p screenshotter-film -p screenshotter-spelling --target x86_64-apple-darwin
 ```
 
 ## Structure
@@ -42,7 +42,7 @@ cargo clippy --manifest-path src-tauri/Cargo.toml -p screenshotter-capture -p sc
 | `src-tauri/keys` | shortcuts on X11 |
 | `src-tauri/mouse` | both mouse buttons pressed at once, Windows |
 | `src-tauri/release` | the version of the latest release |
-| `src-tauri/spelling` | the spell checker of the system |
+| `src-tauri/spelling` | misspelt words, found by the system: `ISpellChecker` on Windows, `NSSpellChecker` on macOS, Enchant on Linux |
 | `src-tauri/store` | the settings and the folder with screenshots |
 | `src-tauri/upload` | uploading to the server |
 | `src-tauri/phrase`, `locales` | texts in 14 languages |

@@ -32,6 +32,7 @@ Windows e macOS avvisano perché i file non hanno una firma a pagamento. GitHub 
 ## Funzioni
 
 - Disegno con matita, linea, freccia, cornice, ovale, evidenziatore e testo: otto colori, spessore da 1 a 72 pixel.
+- Numeri nei cerchi (ogni clic mette il successivo) e sfocatura di una parte dell’immagine. Durante la scrittura gli errori di ortografia vengono segnalati con i dizionari del sistema.
 - Un disegno può essere spostato, ricolorato, ridimensionato, riscritto o eliminato in qualsiasi momento.
 - L’immagine viene copiata, salvata in PNG o inviata al [tuo server](../server/README.md).
 - Video di un’area con l’audio del computer e il microfono: MP4 su Windows, MOV su macOS, WebM su Linux. Prima di macOS 13 si registra solo il microfono.
@@ -46,7 +47,7 @@ Windows e macOS avvisano perché i file non hanno una firma a pagamento. GitHub 
 | Schermata della finestra attiva, solo Windows | Alt + Print Screen | |
 | Video di un’area | Ctrl + Shift + Print Screen | ⌘⇧8 |
 
-I tasti si cambiano nelle impostazioni. Nell’editor Ctrl+C copia, Ctrl+S salva, Ctrl+Z annulla, Esc chiude.
+I tasti si cambiano nelle impostazioni. Nell’editor Ctrl+C copia, Ctrl+S salva, Ctrl+Z annulla, Ctrl+Y ripristina, Esc chiude.
 
 ## Estensione per browser
 

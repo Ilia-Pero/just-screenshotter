@@ -28,19 +28,26 @@ function easel(root: HTMLElement, sheet: Box): CanvasRenderingContext2D {
 
 /** Takes the screenshot from the desktop and opens the editor over it. */
 export function start(desk: Desk, root: HTMLElement, words: Words): Promise<void> {
-  return Promise.all([desk.shot(), desk.shares(), desk.opening(), desk.films()]).then((ready) => {
+  return Promise.all([
+    desk.shot(),
+    desk.shares(),
+    desk.opening(),
+    desk.films(),
+    desk.reads(),
+  ]).then((ready) => {
     const shot = ready[0];
     const sheet = shot.bounds();
     const opening = ready[2];
     return desk.stretched(sheet.width()).then(() => {
       const unit = sheet.width() / root.clientWidth;
       const ctx = easel(root, sheet);
+      const ruler = new Tape(ctx);
       new Overlay(
         desk,
         ctx,
         unit,
-        new Panels(root, words, unit, ready[1], ready[3], brushes(unit, new Tape(ctx))),
-        new Entry(root, unit),
+        new Panels(root, words, unit, ready[1], ready[3], brushes(unit, ruler, shot)),
+        new Entry(root, ctx.canvas, unit, desk, ready[4], ruler, sheet),
         new Rest(new Session(shot, opening.area, new Sketch([], []), new Hand(), RED, unit)),
         opening.film,
       ).open();

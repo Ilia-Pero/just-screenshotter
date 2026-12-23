@@ -2198,7 +2198,7 @@ dependencies = [
 
 [[package]]
 name = "just-screenshotter"
-version = "0.5.1"
+version = "0.6.0"
 dependencies = [
  "chrono",
  "clipboard-win",
@@ -2220,7 +2220,6 @@ dependencies = [
  "tauri-plugin-global-shortcut",
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
- "webkit2gtk",
 ]
 
 [[package]]
@@ -3623,10 +3622,11 @@ dependencies = [
 name = "screenshotter-spelling"
 version = "0.1.0"
 dependencies = [
+ "libloading",
  "objc2",
+ "objc2-app-kit",
  "objc2-foundation",
- "serde_json",
- "tempfile",
+ "serde",
  "windows",
 ]
 

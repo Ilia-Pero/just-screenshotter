@@ -39,6 +39,16 @@ export class Box {
     return this.width() < 1 || this.height() < 1;
   }
 
+  /** True if it is the same place. */
+  same(other: Box): boolean {
+    return (
+      this.left() === other.left() &&
+      this.top() === other.top() &&
+      this.right() === other.right() &&
+      this.bottom() === other.bottom()
+    );
+  }
+
   holds(point: Point): boolean {
     return (
       point.x >= this.left() &&
@@ -79,6 +89,23 @@ export class Box {
       new Point(
         Math.max(frame.left() - this.left(), 0) + Math.min(frame.right() - this.right(), 0),
         Math.max(frame.top() - this.top(), 0) + Math.min(frame.bottom() - this.bottom(), 0),
+      ),
+    );
+  }
+
+  /**
+   * The same rectangle, moved just enough to share a strip of the given width with the frame, or
+   * its own whole width if that is smaller.
+   */
+  within(frame: Box, strip: number): Box {
+    const across = Math.min(strip, this.width());
+    const down = Math.min(strip, this.height());
+    return this.shifted(
+      new Point(
+        Math.max(frame.left() + across - this.right(), 0) +
+          Math.min(frame.right() - across - this.left(), 0),
+        Math.max(frame.top() + down - this.bottom(), 0) +
+          Math.min(frame.bottom() - down - this.top(), 0),
       ),
     );
   }

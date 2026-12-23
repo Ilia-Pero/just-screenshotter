@@ -32,6 +32,7 @@ Windows et macOS affichent un avertissement parce que les fichiers n’ont pas d
 ## Fonctions
 
 - Dessin au crayon, ligne, flèche, cadre, ovale, marqueur et texte : huit couleurs, épaisseur de 1 à 72 pixels.
+- Numéros dans des cercles (chaque clic pose le suivant) et flou d’une partie de l’image. Pendant la saisie, les fautes d’orthographe sont signalées à l’aide des dictionnaires du système.
 - Un dessin peut être déplacé, recoloré, redimensionné, réécrit ou supprimé à tout moment.
 - L’image est copiée, enregistrée en PNG ou envoyée sur [votre serveur](../server/README.md).
 - Vidéo d’une zone avec le son de l’ordinateur et le microphone : MP4 sous Windows, MOV sous macOS, WebM sous Linux. Avant macOS 13, seul le microphone est enregistré.
@@ -46,7 +47,7 @@ Windows et macOS affichent un avertissement parce que les fichiers n’ont pas d
 | Capture de la fenêtre active, Windows seulement | Alt + Print Screen | |
 | Vidéo d’une zone | Ctrl + Shift + Print Screen | ⌘⇧8 |
 
-Les touches se changent dans les réglages. Dans l’éditeur, Ctrl+C copie, Ctrl+S enregistre, Ctrl+Z annule et Échap ferme.
+Les touches se changent dans les réglages. Dans l’éditeur, Ctrl+C copie, Ctrl+S enregistre, Ctrl+Z annule, Ctrl+Y rétablit et Échap ferme.
 
 ## Extension de navigateur
 

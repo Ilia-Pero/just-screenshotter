@@ -9,6 +9,12 @@ import type { Mark, Typing } from './shape.ts';
 const LINE = 1.2;
 
 /**
+ * How far below the top of a line its letters stand, in their sizes. So does a line in the field
+ * where the text is typed; the usual fonts without serifs differ by less than a hundredth.
+ */
+const BASE = 0.946;
+
+/**
  * A text of one line or several. The point is the top left corner of the first line, the thickness
  * of the ink is the size of the letters.
  */
@@ -29,19 +35,24 @@ export class Label implements Mark {
     return this.text.trim() === '';
   }
 
+  lower(): boolean {
+    return false;
+  }
+
   paint(ctx: CanvasRenderingContext2D): void {
     ctx.save();
     this.ink.soak(ctx);
     ctx.font = font(this.ink.times(1));
-    ctx.textBaseline = 'middle';
+    ctx.textBaseline = 'alphabetic';
     this.lines().forEach((line, index) =>
-      ctx.fillText(line, this.at.x, this.at.y + this.ink.times(LINE * (index + 0.5))),
+      ctx.fillText(line, this.at.x, this.at.y + this.ink.times(LINE * index + BASE)),
     );
     ctx.restore();
   }
 
-  touched(at: Point, reach: number): boolean {
-    return this.bounds().nearest(at).distance(at) <= reach;
+  /** A text is large enough to be hit, and another one can begin right below it. */
+  touched(at: Point): boolean {
+    return this.bounds().holds(at);
   }
 
   bounds(): Box {
@@ -58,13 +69,19 @@ export class Label implements Mark {
     );
   }
 
-  /** A text has no ends to pull: the size of its letters is set like the thickness of a line. */
+  /** One handle at the bottom right corner, which makes the letters larger. */
   handles(): ReadonlyArray<Point> {
-    return [];
+    const box = this.bounds();
+    return [new Point(box.right(), box.bottom())];
   }
 
-  pulled(): Mark {
-    return this;
+  pulled(_: number, to: Point): Mark {
+    const box = this.bounds();
+    const across = new Point(box.width(), box.height());
+    const by = to.minus(this.at);
+    const share =
+      (by.x * across.x + by.y * across.y) / (across.x * across.x + across.y * across.y);
+    return this.tinted(this.ink.thick(this.ink.times(share)));
   }
 
   shifted(by: Point): Mark {
@@ -83,14 +100,43 @@ export class Label implements Mark {
     return true;
   }
 
-  retyped(typing: Typing): Promise<Mark> {
+  /** The caret stands where a person has pressed. */
+  retyped(typing: Typing, at: Point): Promise<Mark> {
+    const caret = this.caret(at);
     return typing
-      .words(this.at, this.ink, this.text)
+      .words(this.at, this.ink, this.text, { from: caret, to: caret })
       .then((written) =>
         written.text === this.text && written.ink.times(1) === this.ink.times(1)
           ? this
-          : new Label(this.at, written.text, written.ink, this.ruler),
+          : new Label(written.at, written.text, written.ink, this.ruler),
       );
+  }
+
+  numbers(): ReadonlyArray<number> {
+    return [];
+  }
+
+  numbered(): Mark {
+    return this;
+  }
+
+  /** How many letters of the text are before the point. */
+  private caret(at: Point): number {
+    const lines = this.lines();
+    const by = at.minus(this.at);
+    const row = Math.min(
+      Math.max(Math.floor(by.y / this.ink.times(LINE)), 0),
+      lines.length - 1,
+    );
+    const line = lines.slice(row, row + 1).join('');
+    const size = this.ink.times(1);
+    const before = Array.from({ length: line.length }, (_, index) => index + 1).filter(
+      (count) =>
+        this.ruler.width(line.slice(0, count), size) +
+          this.ruler.width(line.slice(0, count - 1), size) <=
+        2 * by.x,
+    ).length;
+    return lines.slice(0, row).reduce((sum, upper) => sum + upper.length + 1, before);
   }
 
   private lines(): ReadonlyArray<string> {

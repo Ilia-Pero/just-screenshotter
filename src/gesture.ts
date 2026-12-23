@@ -12,6 +12,8 @@ export interface Gesture {
    * sides.
    */
   moved(to: Point, even: boolean): Gesture;
+  /** What it turns into once the button is up: a press that has not moved is a click. */
+  lifted(): Gesture;
   /** The session as it looks in the middle of the movement. */
   now(): Session;
   paint(ctx: CanvasRenderingContext2D): void;
@@ -28,6 +30,10 @@ export class Rest implements Gesture {
   }
 
   moved(): Gesture {
+    return this;
+  }
+
+  lifted(): Gesture {
     return this;
   }
 
@@ -60,6 +66,10 @@ export class Framing implements Gesture {
     return new Framing(this.session, this.from, to);
   }
 
+  lifted(): Gesture {
+    return this;
+  }
+
   now(): Session {
     return this.session.framed(new Box(this.from, this.to));
   }
@@ -87,6 +97,10 @@ export class Moving implements Gesture {
 
   moved(to: Point): Gesture {
     return new Moving(this.session, this.from, to);
+  }
+
+  lifted(): Gesture {
+    return this;
   }
 
   now(): Session {
@@ -118,6 +132,10 @@ export class Resizing implements Gesture {
     return new Resizing(this.session, this.grip, to);
   }
 
+  lifted(): Gesture {
+    return this;
+  }
+
   now(): Session {
     return this.session.stretched(this.grip, this.to);
   }
@@ -145,6 +163,10 @@ export class Drawing implements Gesture {
     return new Drawing(this.session, this.draft.extended(to, even));
   }
 
+  lifted(): Gesture {
+    return this;
+  }
+
   now(): Session {
     return this.session;
   }
@@ -154,41 +176,47 @@ export class Drawing implements Gesture {
   }
 
   ended(typing: Typing): Promise<Session> {
-    return this.draft.settled(typing).then((mark) => this.session.drawn(mark));
+    return this.draft
+      .settled(typing.within(this.session.place()))
+      .then((mark) => this.session.drawn(mark));
   }
 }
 
 /**
- * A press on a mark while something else could begin. If the mouse does not move, the mark is
- * picked; if it does, the other movement goes on from where it began.
+ * A press that may turn out to be a click or a drag. Until the mouse has gone far enough, it is a
+ * click; then the drag goes on from where it began.
  */
 export class Touching implements Gesture {
-  private readonly picked: Session;
-  private readonly otherwise: Gesture;
+  private readonly click: Gesture;
+  private readonly drag: Gesture;
   private readonly from: Point;
   private readonly reach: number;
 
-  constructor(picked: Session, otherwise: Gesture, from: Point, reach: number) {
-    this.picked = picked;
-    this.otherwise = otherwise;
+  constructor(click: Gesture, drag: Gesture, from: Point, reach: number) {
+    this.click = click;
+    this.drag = drag;
     this.from = from;
     this.reach = reach;
   }
 
   moved(to: Point, even: boolean): Gesture {
-    return this.from.distance(to) > this.reach ? this.otherwise.moved(to, even) : this;
+    return this.from.distance(to) > this.reach ? this.drag.moved(to, even) : this;
+  }
+
+  lifted(): Gesture {
+    return this.click.lifted();
   }
 
   now(): Session {
-    return this.picked;
+    return this.click.now();
   }
 
   paint(ctx: CanvasRenderingContext2D): void {
-    this.picked.paint(ctx, new Nothing());
+    this.click.paint(ctx);
   }
 
-  ended(): Promise<Session> {
-    return Promise.resolve(this.picked);
+  ended(typing: Typing): Promise<Session> {
+    return this.click.ended(typing);
   }
 }
 
@@ -206,6 +234,10 @@ export class Shifting implements Gesture {
 
   moved(to: Point): Gesture {
     return new Shifting(this.session, this.from, to);
+  }
+
+  lifted(): Gesture {
+    return this;
   }
 
   now(): Session {
@@ -241,6 +273,10 @@ export class Pulling implements Gesture {
     return new Pulling(this.session, this.handle, this.from, to, even);
   }
 
+  lifted(): Gesture {
+    return this;
+  }
+
   /** A click on a handle without a movement changes nothing. */
   now(): Session {
     return this.from.distance(this.to) < 1
@@ -257,28 +293,39 @@ export class Pulling implements Gesture {
   }
 }
 
-/** Typing the text of the picked mark anew. */
+/**
+ * Typing the text of the picked mark anew. The point is where a person has pressed. typed tells
+ * whether the field is open: while the button is down, it is not.
+ */
 export class Retyping implements Gesture {
   private readonly session: Session;
+  private readonly at: Point;
+  private readonly typed: boolean;
 
-  constructor(session: Session) {
+  constructor(session: Session, at: Point, typed: boolean) {
     this.session = session;
+    this.at = at;
+    this.typed = typed;
   }
 
   moved(): Gesture {
     return this;
   }
 
+  lifted(): Gesture {
+    return new Retyping(this.session, this.at, true);
+  }
+
   now(): Session {
     return this.session;
   }
 
-  /** The text being typed is in the field, so it is not drawn. */
+  /** The text that is in the field is not drawn. */
   paint(ctx: CanvasRenderingContext2D): void {
-    this.session.dropped().paint(ctx, new Nothing());
+    (this.typed ? this.session.hidden() : this.session).paint(ctx, new Nothing());
   }
 
   ended(typing: Typing): Promise<Session> {
-    return this.session.retyped(typing);
+    return this.session.retyped(typing, this.at);
   }
 }

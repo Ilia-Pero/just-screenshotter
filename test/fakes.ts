@@ -3,7 +3,7 @@ import { Ink } from '../src/ink.ts';
 import { Point } from '../src/point.ts';
 import { Session } from '../src/session.ts';
 import type { Ruler } from '../src/ruler.ts';
-import type { Typing, Written } from '../src/shape.ts';
+import type { Part, Typing, Written } from '../src/shape.ts';
 import type { Shot } from '../src/shot.ts';
 import { Sketch } from '../src/sketch.ts';
 import type { Tool } from '../src/tool.ts';
@@ -42,8 +42,12 @@ export class Script implements Typing {
     this.text = text;
   }
 
-  words(_: Point, pen: Ink): Promise<Written> {
-    return Promise.resolve({ text: this.text, ink: pen });
+  words(at: Point, pen: Ink): Promise<Written> {
+    return Promise.resolve({ text: this.text, at, ink: pen });
+  }
+
+  within(): Typing {
+    return this;
   }
 }
 
@@ -57,8 +61,23 @@ export class Sized implements Typing {
     this.size = size;
   }
 
-  words(_: Point, pen: Ink): Promise<Written> {
-    return Promise.resolve({ text: this.text, ink: pen.thick(this.size) });
+  words(at: Point, pen: Ink): Promise<Written> {
+    return Promise.resolve({ text: this.text, at, ink: pen.thick(this.size) });
+  }
+
+  within(): Typing {
+    return this;
+  }
+}
+
+/** A text that tells where the caret was put. */
+export class Caret implements Typing {
+  words(at: Point, pen: Ink, _: string, part: Part): Promise<Written> {
+    return Promise.resolve({ text: `${part.from}-${part.to}`, at, ink: pen });
+  }
+
+  within(): Typing {
+    return this;
   }
 }
 
@@ -81,7 +100,12 @@ export function fresh(tool: Tool): Session {
 
 /** The session after the mouse is dragged from one point to another. */
 export function dragged(session: Session, from: Point, to: Point, text: string): Promise<Session> {
-  return session.press(from).moved(to, false).ended(new Script(text));
+  return session.press(from, false).moved(to, false).lifted().ended(new Script(text));
+}
+
+/** The same, but what is there is drawn over. */
+export function crossed(session: Session, from: Point, to: Point): Promise<Session> {
+  return session.press(from, true).moved(to, false).lifted().ended(new Script(''));
 }
 
 /** A session over a sheet of 100 by 80, where the area from (10, 10) to (60, 40) is selected. */

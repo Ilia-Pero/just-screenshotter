@@ -1,19 +1,10 @@
 import type { Box } from './box.ts';
 import { Cut } from './cut.ts';
 import type { Gesture } from './gesture.ts';
-import {
-  Framing,
-  Moving,
-  Pulling,
-  Resizing,
-  Rest,
-  Retyping,
-  Shifting,
-  Touching,
-} from './gesture.ts';
+import { Framing, Pulling, Resizing, Rest, Retyping, Shifting, Touching } from './gesture.ts';
 import type { Grip } from './grip.ts';
 import { GRIPS } from './grip.ts';
-import type { Point } from './point.ts';
+import { Point } from './point.ts';
 import type { Mark, Shape, Typing } from './shape.ts';
 import type { Shot } from './shot.ts';
 import type { Sketch } from './sketch.ts';
@@ -42,12 +33,12 @@ export class Session {
 
   /** The session with another selection, clipped by the edges of the screenshot. */
   framed(box: Box): Session {
-    return this.with(box.clipped(this.shot.bounds()), this.sketch);
+    return this.selected(box.clipped(this.shot.bounds()));
   }
 
   /** The session where the selection is moved but stays within the screenshot. */
   slid(by: Point): Session {
-    return this.with(this.box.shifted(by).inside(this.shot.bounds()), this.sketch);
+    return this.selected(this.box.shifted(by).inside(this.shot.bounds()));
   }
 
   stretched(grip: Grip, to: Point): Session {
@@ -55,20 +46,17 @@ export class Session {
   }
 
   /**
-   * The session with one more mark. A blank one changes nothing. The mark is picked at once,
-   * except a freehand line: they are drawn in a row, and the outline would be in the way. The tool
-   * keeps the thickness: that of a text may have changed while it was typed.
+   * The session with one more mark. The mark is picked at once, except a freehand line: they are
+   * drawn in a row, and the outline would be in the way. The tool keeps the thickness, even that
+   * of a blank mark: it may have changed while a text was typed.
    */
   drawn(mark: Mark): Session {
-    if (mark.blank()) {
-      return this;
-    }
-    const sketch = this.sketch.plus(mark);
+    const sketch = mark.blank() ? this.sketch : this.sketch.plus(mark);
     const changeable = mark.worded() || mark.handles().length > 0;
     return new Session(
       this.shot,
       this.box,
-      changeable ? sketch.latest() : sketch,
+      changeable && !mark.blank() ? sketch.latest() : sketch,
       this.tool.thick(mark.tint().times(1)),
       this.color,
       this.unit,
@@ -76,7 +64,12 @@ export class Session {
   }
 
   undone(): Session {
-    return this.with(this.box, this.sketch.undone());
+    return this.with(this.sketch.formerly(this.box), this.sketch.undone());
+  }
+
+  /** The session with the change that was undone last. */
+  redone(): Session {
+    return this.with(this.sketch.thereafter(this.box), this.sketch.redone());
   }
 
   equipped(tool: Tool): Session {
@@ -127,14 +120,22 @@ export class Session {
     return this.with(this.box, this.sketch.dropped());
   }
 
+  /** The session as it looks while the picked mark is typed anew. */
+  hidden(): Session {
+    return this.with(this.box, this.sketch.hidden());
+  }
+
   /** The session where the picked mark is moved. */
   shifted(by: Point): Session {
-    return by.x === 0 && by.y === 0
-      ? this
-      : this.with(
-          this.box,
-          this.sketch.changed((mark) => mark.shifted(by), ''),
-        );
+    return this.moved(by, '');
+  }
+
+  /**
+   * The session where the picked mark is moved a little by a key: so many pixels of the window.
+   * Presses in a row are undone together.
+   */
+  nudged(by: Point): Session {
+    return this.moved(by.times(this.unit), 'nudge');
   }
 
   /**
@@ -148,12 +149,15 @@ export class Session {
     );
   }
 
-  /** The session with the text of the picked mark typed anew. An empty text removes the mark. */
-  retyped(typing: Typing): Promise<Session> {
+  /**
+   * The session with the text of the picked mark typed anew. An empty text removes the mark. The
+   * point is where a person has pressed.
+   */
+  retyped(typing: Typing, at: Point): Promise<Session> {
     return this.sketch.picked().reduce<Promise<Session>>(
       (before, mark) =>
         before.then((session) =>
-          mark.retyped(typing).then((typed) => {
+          mark.retyped(typing.within(this.box), at).then((typed) => {
             if (typed === mark) {
               return session;
             }
@@ -177,6 +181,16 @@ export class Session {
   /** True if there is something to undo. */
   begun(): boolean {
     return this.sketch.begun();
+  }
+
+  /** True if something has been undone and can be brought back. */
+  regretted(): boolean {
+    return this.sketch.regretted();
+  }
+
+  /** The number for the next mark that shows one. */
+  count(): number {
+    return this.sketch.count();
   }
 
   /** True if a mark is picked. */
@@ -211,10 +225,16 @@ export class Session {
     return this.shot.bounds();
   }
 
-  /** The movement that starts when the mouse button is pressed at the point. */
-  press(at: Point): Gesture {
+  /**
+   * The movement that starts when the mouse button is pressed at the point. over tells to draw
+   * even over a mark that is there.
+   */
+  press(at: Point, over: boolean): Gesture {
     if (this.box.blank()) {
-      return new Framing(this, at, at);
+      return this.framing(at);
+    }
+    if (over && this.box.holds(at)) {
+      return this.tool.fresh(this, at, this.color);
     }
     const handle = this.handle(at);
     if (handle >= 0) {
@@ -222,52 +242,77 @@ export class Session {
     }
     for (const grip of GRIPS) {
       if (grip.near(this.box, at, this.reach())) {
-        return new Resizing(this, grip, at);
+        return this.pressed(at, new Resizing(this, grip, at), new Rest(this));
       }
     }
-    return this.box.holds(at)
-      ? this.tool.gesture(this, at, this.color)
-      : new Framing(this.released(), at, at);
-  }
-
-  /** Picking the mark at the point and dragging it; without a mark, dragging the selection. */
-  grab(at: Point): Gesture {
-    const next = this.picking(at);
-    return next.picked() ? new Shifting(next, at, at) : new Moving(next, at, at);
+    return this.box.holds(at) ? this.tool.gesture(this, at, this.color) : this.framing(at);
   }
 
   /**
-   * What a press at the point means when the other movement could begin. A click on a mark picks
-   * it, and the mark a person has picked is dragged.
+   * Dragging the mark at the point: the picked one, or else the topmost. A click picks the topmost
+   * one. If there is no mark, the other movement.
+   */
+  take(at: Point, otherwise: Gesture): Gesture {
+    const next = this.picking(at);
+    const dragged = this.sketch.holding(at, this.reach()) ? this : next;
+    return next.picked()
+      ? this.pressed(at, new Shifting(dragged, at, at), new Rest(next))
+      : otherwise;
+  }
+
+  /**
+   * The same, but only the mark a person has picked is dragged. A press on another one either picks
+   * it or, if the mouse moves, begins the other movement.
    */
   touch(at: Point, otherwise: Gesture): Gesture {
     if (this.sketch.holding(at, this.reach())) {
-      return new Shifting(this, at, at);
+      return this.take(at, otherwise);
     }
     const next = this.picking(at);
-    return next.picked() ? new Touching(next, otherwise, at, 3 * this.unit) : otherwise;
+    return next.picked() ? this.pressed(at, otherwise, new Rest(next)) : otherwise;
   }
 
-  /** Typing the text at the point anew. If there is no text, the other movement. */
+  /**
+   * Typing the text at the point anew after a click, or dragging the text. If there is no text, the
+   * other movement.
+   */
   reword(at: Point, otherwise: Gesture): Gesture {
     const next = this.picking(at);
-    return next.worded() ? new Retyping(next) : otherwise;
+    return next.worded()
+      ? this.pressed(at, new Shifting(next, at, at), new Retyping(next, at, false))
+      : otherwise;
+  }
+
+  /** A press that becomes the drag if the mouse moves, and the click if it does not. */
+  pressed(at: Point, drag: Gesture, click: Gesture = new Rest(this.released())): Gesture {
+    return new Touching(click, drag, at, 3 * this.unit);
   }
 
   /** What a double click at the point leads to: a text is typed anew. */
   twice(at: Point): Gesture {
-    return this.reword(at, new Rest(this));
+    const next = this.picking(at);
+    return next.worded() ? new Retyping(next, at, true) : new Rest(this);
   }
 
-  /** Typing the text of the picked mark anew, if it has a text. */
+  /** Typing the text of the picked mark anew, from its end, if it has a text. */
   rewrite(): Gesture {
-    return this.worded() ? new Retyping(this) : new Rest(this);
+    return this.sketch
+      .picked()
+      .filter((mark) => mark.worded())
+      .map((mark) => mark.bounds())
+      .reduce<Gesture>(
+        (_, box) => new Retyping(this, new Point(box.right(), box.bottom()), true),
+        new Rest(this),
+      );
   }
 
-  /** The shape of the cursor over the point. */
-  cursor(at: Point): string {
+  /** The shape of the cursor over the point. over is the same as for a press. */
+  cursor(at: Point, over: boolean): string {
     if (this.box.blank()) {
       return 'crosshair';
+    }
+    if (over && this.box.holds(at)) {
+      return this.tool.cursor(false);
     }
     if (this.handle(at) >= 0) {
       return 'pointer';
@@ -292,8 +337,7 @@ export class Session {
     ctx.beginPath();
     this.box.trace(ctx);
     ctx.clip();
-    this.sketch.paint(ctx);
-    draft.paint(ctx);
+    this.sketch.with(draft).paint(ctx);
     ctx.restore();
     if (!this.box.blank()) {
       this.outline(ctx);
@@ -309,8 +353,35 @@ export class Session {
     return new Session(this.shot, box, sketch, this.tool, this.color, this.unit);
   }
 
+  /** A part of the mark always stays in the selection, so that it can be dragged back. */
+  private moved(by: Point, reason: string): Session {
+    return by.x === 0 && by.y === 0
+      ? this
+      : this.with(
+          this.box,
+          this.sketch.changed((mark) => {
+            const from = mark.bounds();
+            const to = from.shifted(by).within(this.box, 16 * this.unit);
+            return mark.shifted(new Point(to.left() - from.left(), to.top() - from.top()));
+          }, reason),
+        );
+  }
+
+  /** The session with another selection. This can be undone, except for the very first one. */
+  private selected(box: Box): Session {
+    return this.with(
+      box,
+      this.box.blank() || box.same(this.box) ? this.sketch : this.sketch.framed(this.box, box),
+    );
+  }
+
+  /** Dragging out a new selection. A click leaves the one that is there. */
+  private framing(at: Point): Gesture {
+    return this.pressed(at, new Framing(this.released(), at, at));
+  }
+
   private picking(at: Point): Session {
-    return this.with(this.box, this.sketch.picking(at, 5 * this.unit));
+    return this.with(this.box, this.sketch.picking(at, 5 * this.unit, this.tool.lower()));
   }
 
   private worded(): boolean {
@@ -324,7 +395,19 @@ export class Session {
       .reduce<ReadonlyArray<Point>>((_, mark) => mark.handles(), [])
       .map((spot) => spot.distance(at));
     const closest = Math.min(...spots);
-    return closest <= this.reach() ? spots.indexOf(closest) : -1;
+    return closest <= this.reach() && closest <= this.apart() / 3 ? spots.indexOf(closest) : -1;
+  }
+
+  /** The least distance between handles of the picked mark: on a small one they are close. */
+  private apart(): number {
+    const spots = this.sketch
+      .picked()
+      .reduce<ReadonlyArray<Point>>((_, mark) => mark.handles(), []);
+    return Math.min(
+      ...spots.map((spot, index) =>
+        Math.min(...spots.slice(index + 1).map((other) => spot.distance(other))),
+      ),
+    );
   }
 
   /** How far from a handle a press still counts as a press on the handle. */
@@ -346,11 +429,14 @@ export class Session {
     ctx.restore();
   }
 
-  /** Shows that the mark is picked: its handles, or a line around it if it has none. */
+  /**
+   * Shows that the mark is picked: its handles, and a line around it if they do not outline it
+   * themselves.
+   */
   private point(ctx: CanvasRenderingContext2D, mark: Mark): void {
     const spots = mark.handles();
     ctx.save();
-    if (spots.length === 0) {
+    if (spots.length < 2) {
       this.dashes(ctx, mark.bounds().padded(4 * this.unit + mark.tint().times(0.1)));
     }
     ctx.lineWidth = 1.5 * this.unit;

@@ -2,6 +2,7 @@ import { Box } from './box.ts';
 import type { Desk, Ears, Opening } from './desk.ts';
 import { developed } from './photo.ts';
 import { Point } from './point.ts';
+import type { Mistake } from './proof.ts';
 import type { Shot } from './shot.ts';
 
 /** A pretended program window on the sample screenshot. Sizes are fractions of the screen. */
@@ -99,6 +100,19 @@ export class Sandbox implements Desk {
     note.textContent = `A film of ${area.width()} by ${area.height()} would be made.`;
     this.root.appendChild(note);
     return this.leave();
+  }
+
+  reads(): Promise<boolean> {
+    return Promise.resolve(true);
+  }
+
+  /** A sample dictionary, where a word with two equal letters in a row is wrong. */
+  mistakes(words: ReadonlyArray<string>): Promise<ReadonlyArray<Mistake>> {
+    return Promise.resolve(
+      words
+        .filter((word) => /(.)\1/.test(word))
+        .map((word) => ({ word, better: [word.replace(/(.)\1/, '$1'), word.toLowerCase()] })),
+    );
   }
 
   leave(): Promise<void> {

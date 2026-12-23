@@ -1,4 +1,5 @@
 import type { Box } from './box.ts';
+import type { Grammar } from './proof.ts';
 import type { Shot } from './shot.ts';
 
 /** A language of the program. */
@@ -30,7 +31,7 @@ export interface Opening {
  * The desktop the tool runs on. The editor does not know where it is:
  * in a Tauri window (Shell) or in a browser tab (Sandbox).
  */
-export interface Desk {
+export interface Desk extends Grammar {
   /** The screen at the moment the tool was called. */
   shot(): Promise<Shot>;
   /** What to begin with. */
@@ -51,6 +52,8 @@ export interface Desk {
   listens(): Promise<Ears>;
   /** Closes the editor and films the area of the screen. The sheet is the whole screenshot. */
   film(area: Box, sheet: Box, ears: Ears): Promise<void>;
+  /** Whether the desktop knows how words are written. If not, that is left to the browser. */
+  reads(): Promise<boolean>;
   /** Closes the editor. */
   leave(): Promise<void>;
 }

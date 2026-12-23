@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { Blur } from '../src/blur.ts';
 import { Segment } from '../src/segment.ts';
 import { Sketch } from '../src/sketch.ts';
-import { ink, point } from './fakes.ts';
+import { Sheet, ink, point } from './fakes.ts';
 
 const empty = new Sketch([], []);
 
@@ -96,4 +97,32 @@ test('a deleted mark comes back when undone', () => {
 
 test('nothing is deleted when nothing is picked', () => {
   assert.equal(empty.plus(line(50)).dropped().blank(), false);
+});
+
+test('a blurred part does not hide a mark that was drawn earlier', () => {
+  const mark = line(50);
+  const both = empty.plus(mark).plus(new Blur(point(0, 0), point(50, 9), ink(4), new Sheet(100, 80)));
+  assert.equal(both.picking(point(20, 0), 5).picked()[0], mark);
+});
+
+test('an undone change is brought back', () => {
+  assert.equal(empty.plus(line(5)).undone().redone().blank(), false);
+});
+
+test('undone changes are brought back in the order they were made', () => {
+  const both = empty.plus(line(5)).plus(line(9)).undone().undone().redone();
+  assert.equal(both.latest().picked()[0]?.bounds().width(), 5);
+});
+
+test('a change after an undone one leaves nothing to bring back', () => {
+  assert.equal(empty.plus(line(5)).undone().plus(line(9)).regretted(), false);
+});
+
+test('picking a mark does not lose what was undone', () => {
+  const sketch = empty.plus(line(50)).plus(line(9)).undone();
+  assert.equal(sketch.picking(point(40, 0), 5).regretted(), true);
+});
+
+test('a change that changes nothing adds no step', () => {
+  assert.equal(empty.plus(line(50)).latest().changed((mark) => mark, '').undone().blank(), true);
 });

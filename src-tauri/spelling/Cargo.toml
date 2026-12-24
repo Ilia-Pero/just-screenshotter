@@ -10,7 +10,7 @@ publish = false
 serde = { version = "1", features = ["derive"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
-windows = { version = "0.62", features = ["Win32_Globalization", "Win32_System_Com"] }
+windows = { version = "0.101", features = ["Win32_Globalization", "Win32_System_Com"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = { version = "0.6", default-features = false, features = ["std"] }
@@ -26,7 +26,7 @@ objc2-foundation = { version = "0.3", default-features = false, features = [
 ] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-libloading = "0.7"
+libloading = "0.9"
 
 [lints]
 workspace = true

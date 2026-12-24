@@ -4,13 +4,18 @@ import { Rest } from './gesture.ts';
 import {
   BACKSPACE,
   DELETE,
+  DOWN,
   ENTER,
   ESCAPE,
+  LEFT,
   LETTER_C,
   LETTER_S,
   LETTER_U,
+  LETTER_Y,
   LETTER_Z,
   PAD_ENTER,
+  RIGHT,
+  UP,
 } from './key.ts';
 import type { Acts, Panels } from './panels.ts';
 import { Point } from './point.ts';
@@ -19,10 +24,27 @@ import type { Typing } from './shape.ts';
 import { Wheel, turned } from './thickness.ts';
 import type { Tool } from './tool.ts';
 
+/** Keys that move the picked mark, and where they move it. */
+const NUDGES = [
+  { key: LEFT, by: new Point(-1, 0) },
+  { key: UP, by: new Point(0, -1) },
+  { key: RIGHT, by: new Point(1, 0) },
+  { key: DOWN, by: new Point(0, 1) },
+];
+
+/** How many times farther a mark is moved with Shift. */
+const LEAP = 10;
+
+/** True if a person wants to draw even where there is a mark already. */
+function over(event: MouseEvent): boolean {
+  return event.ctrlKey || event.metaKey;
+}
+
 /**
  * The editor: the screenshot on the canvas, the selection and the panels.
  * This is the only place where state changes: the current movement of the mouse and the mode.
- * unit is the number of screenshot pixels in one pixel of the window.
+ * unit is the number of screenshot pixels in one pixel of the window, aim is the crosshair as a
+ * value of the style.
  */
 export class Overlay implements Acts {
   private readonly desk: Desk;
@@ -30,8 +52,11 @@ export class Overlay implements Acts {
   private readonly unit: number;
   private readonly panels: Panels;
   private readonly typing: Typing;
+  private readonly aim: string;
   private readonly wheel = new Wheel();
   private gesture: Gesture;
+  /** The session as it was when the mouse button was pressed. */
+  private before: Session;
   /** Whether a film is wanted and has not been proposed yet. */
   private wanted: boolean;
   private mode: 'idle' | 'dragging' | 'busy' = 'idle';
@@ -43,6 +68,7 @@ export class Overlay implements Acts {
     unit: number,
     panels: Panels,
     typing: Typing,
+    aim: string,
     gesture: Gesture,
     wanted: boolean,
   ) {
@@ -51,13 +77,16 @@ export class Overlay implements Acts {
     this.unit = unit;
     this.panels = panels;
     this.typing = typing;
+    this.aim = aim;
     this.gesture = gesture;
+    this.before = gesture.now();
     this.wanted = wanted;
   }
 
   open(): void {
     const canvas = this.ctx.canvas;
     this.panels.build(this);
+    canvas.style.cursor = this.aim;
     canvas.addEventListener('mousedown', (event) => this.press(event));
     canvas.addEventListener('dblclick', (event) => this.reword(event));
     canvas.addEventListener('wheel', (event) => this.roll(event));
@@ -89,6 +118,10 @@ export class Overlay implements Acts {
 
   undo(): void {
     this.alter((session) => session.undone());
+  }
+
+  redo(): void {
+    this.alter((session) => session.redone());
   }
 
   drop(): void {
@@ -130,7 +163,8 @@ export class Overlay implements Acts {
     event.preventDefault();
     this.panels.hush();
     this.mode = 'dragging';
-    this.gesture = this.gesture.now().press(this.spot(event));
+    this.before = this.gesture.now();
+    this.gesture = this.before.press(this.spot(event), over(event));
     this.paint();
   }
 
@@ -139,13 +173,14 @@ export class Overlay implements Acts {
       this.gesture = this.gesture.moved(this.spot(event), event.shiftKey);
       this.refresh();
     } else if (this.mode === 'idle') {
-      this.ctx.canvas.style.cursor = this.gesture.now().cursor(this.spot(event));
+      const cursor = this.gesture.now().cursor(this.spot(event), over(event));
+      this.ctx.canvas.style.cursor = cursor === 'crosshair' ? this.aim : cursor;
     }
   }
 
   private release(event: MouseEvent): void {
     if (event.button === 0 && this.mode === 'dragging') {
-      this.end(this.gesture.moved(this.spot(event), event.shiftKey));
+      this.end(this.gesture.moved(this.spot(event), event.shiftKey).lifted());
     }
   }
 
@@ -169,13 +204,15 @@ export class Overlay implements Acts {
   private strike(event: KeyboardEvent): void {
     const held = event.ctrlKey || event.metaKey;
     if (ESCAPE.struck(event)) {
-      this.leave();
+      this.back();
     } else if (held && LETTER_C.struck(event)) {
       this.copy();
     } else if (held && LETTER_S.struck(event)) {
       this.save();
     } else if (held && LETTER_U.struck(event) && this.panels.uploads()) {
       this.share();
+    } else if (held && (LETTER_Y.struck(event) || (event.shiftKey && LETTER_Z.struck(event)))) {
+      this.redo();
     } else if (held && LETTER_Z.struck(event)) {
       this.undo();
     } else if (DELETE.struck(event) || BACKSPACE.struck(event)) {
@@ -187,10 +224,38 @@ export class Overlay implements Acts {
     ) {
       // With the focus on a button, Enter presses the button.
       this.end(this.gesture.now().rewrite());
+    } else if (event.target === document.body && NUDGES.some((one) => one.key.struck(event))) {
+      this.nudge(event);
     } else {
       return;
     }
     event.preventDefault();
+  }
+
+  /**
+   * One step back: from the movement of the mouse, from what a button has opened, from the picked
+   * mark, from the tool. Only then the editor is closed, so that one press does not lose the work.
+   */
+  private back(): void {
+    const session = this.gesture.now();
+    if (this.mode === 'dragging') {
+      this.rest(this.before);
+    } else if (this.mode === 'idle' && this.panels.opened()) {
+      this.panels.hush();
+    } else if (this.mode === 'idle' && session.picked()) {
+      this.rest(session.released());
+    } else if (this.mode === 'idle' && session.strength() > 0) {
+      this.panels.disarm();
+    } else {
+      this.leave();
+    }
+  }
+
+  /** Moves the picked mark by a key. */
+  private nudge(event: KeyboardEvent): void {
+    NUDGES.filter((one) => one.key.struck(event)).forEach((one) =>
+      this.alter((session) => session.nudged(one.by.times(event.shiftKey ? LEAP : 1))),
+    );
   }
 
   /** Changes the session, unless something else is going on with it. */

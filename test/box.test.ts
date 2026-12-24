@@ -49,3 +49,23 @@ test('clipping removes the part beyond the frame', () => {
 test('a rectangle wholly beyond the frame is blank after clipping', () => {
   assert.equal(box(120, 0, 130, 10).clipped(box(0, 0, 100, 80)).blank(), true);
 });
+
+test('a rectangle far to the right comes back to share a strip with the frame', () => {
+  assert.equal(box(300, 0, 340, 10).within(box(0, 0, 100, 80), 16).left(), 84);
+});
+
+test('a rectangle that is partly in the frame stays where it is', () => {
+  assert.equal(box(80, 0, 140, 10).within(box(0, 0, 100, 80), 16).left(), 80);
+});
+
+test('a small rectangle comes back as a whole', () => {
+  assert.equal(box(300, 0, 304, 10).within(box(0, 0, 100, 80), 16).right(), 100);
+});
+
+test('a rectangle is at its own place', () => {
+  assert.equal(box(0, 0, 10, 10).same(box(10, 10, 0, 0)), true);
+});
+
+test('a rectangle of another height is at another place', () => {
+  assert.equal(box(0, 0, 10, 10).same(box(0, 0, 10, 11)), false);
+});

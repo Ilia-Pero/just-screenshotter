@@ -20,6 +20,10 @@ export class Segment implements Draft, Mark {
     return this.from.distance(this.to) < 1;
   }
 
+  lower(): boolean {
+    return false;
+  }
+
   paint(ctx: CanvasRenderingContext2D): void {
     ctx.save();
     this.ink.soak(ctx);
@@ -30,8 +34,8 @@ export class Segment implements Draft, Mark {
     ctx.restore();
   }
 
-  extended(to: Point): Draft {
-    return new Segment(this.from, to, this.ink);
+  extended(to: Point, even: boolean): Draft {
+    return new Segment(this.from, even ? to.straight(this.from) : to, this.ink);
   }
 
   settled(): Promise<Mark> {
@@ -51,8 +55,10 @@ export class Segment implements Draft, Mark {
     return [this.from, this.to];
   }
 
-  pulled(handle: number, to: Point): Mark {
-    return handle === 0 ? new Segment(to, this.to, this.ink) : new Segment(this.from, to, this.ink);
+  pulled(handle: number, to: Point, even: boolean): Mark {
+    return handle === 0
+      ? new Segment(even ? to.straight(this.to) : to, this.to, this.ink)
+      : new Segment(this.from, even ? to.straight(this.from) : to, this.ink);
   }
 
   shifted(by: Point): Mark {
@@ -73,5 +79,13 @@ export class Segment implements Draft, Mark {
 
   retyped(): Promise<Mark> {
     return Promise.resolve(this);
+  }
+
+  numbers(): ReadonlyArray<number> {
+    return [];
+  }
+
+  numbered(): Mark {
+    return this;
   }
 }

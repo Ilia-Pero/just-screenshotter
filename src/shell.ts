@@ -3,6 +3,7 @@ import type { Bridge } from './bridge.ts';
 import type { Desk, Ears, Opening } from './desk.ts';
 import { developed } from './photo.ts';
 import { Point } from './point.ts';
+import type { Mistake } from './proof.ts';
 import type { Shot } from './shot.ts';
 
 /** How many pixels may be lost when the window is measured. */
@@ -109,6 +110,14 @@ export class Shell implements Desk {
         voice: ears.voice,
       },
     });
+  }
+
+  reads(): Promise<boolean> {
+    return Promise.resolve(true);
+  }
+
+  mistakes(words: ReadonlyArray<string>): Promise<ReadonlyArray<Mistake>> {
+    return this.bridge.invoke<ReadonlyArray<Mistake>>('mistakes', { words });
   }
 
   leave(): Promise<void> {

@@ -11,7 +11,6 @@ mod files;
 mod hotkey;
 mod mice;
 mod panel;
-mod spelling;
 mod stage;
 mod studio;
 mod tray;
@@ -67,10 +66,6 @@ fn setup(app: &AppHandle) -> Result<(), Failure> {
         }
     };
     Language::choose(&chosen.language);
-    // Without spelling the editor works as well.
-    if let Err(failure) = spelling::wake(app) {
-        eprintln!("{failure}");
-    }
     tray::install(app, &chosen)?;
     // The other keys are extra: if they are taken, the window with the settings shows it.
     if app
@@ -159,6 +154,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             commands::save,
             commands::shares,
             commands::share,
+            commands::mistakes,
             commands::leave,
             commands::words,
             commands::listens,

@@ -2,6 +2,7 @@ import { Box } from '../../src/box.ts';
 import type { Desk, Ears, Opening } from '../../src/desk.ts';
 import { developed } from '../../src/photo.ts';
 import { Point } from '../../src/point.ts';
+import type { Mistake } from '../../src/proof.ts';
 import type { Shot } from '../../src/shot.ts';
 import { start } from '../../src/start.ts';
 import { filled } from '../../src/words.ts';
@@ -86,6 +87,14 @@ class Tab implements Desk {
 
   film(): Promise<void> {
     return Promise.reject(new Error('A tab does not film'));
+  }
+
+  reads(): Promise<boolean> {
+    return Promise.resolve(false);
+  }
+
+  mistakes(): Promise<ReadonlyArray<Mistake>> {
+    return Promise.resolve([]);
   }
 
   async leave(): Promise<void> {

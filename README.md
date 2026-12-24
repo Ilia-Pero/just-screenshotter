@@ -13,7 +13,7 @@
 
 **English** · [Русский](docs/README.ru.md) · [Español](docs/README.es.md) · [Ελληνικά](docs/README.el.md) · [עברית](docs/README.he.md) · [简体中文](docs/README.zh.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Српски](docs/README.sr.md) · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md) · [Italiano](docs/README.it.md) · [Беларуская](docs/README.be.md) · [Қазақша](docs/README.kk.md)
 
-![The editor over a sample screen: a marker, an oval, an arrow and a label](docs/editor.png)
+![The editor over a sample screen: a frame, an arrow, numbers in circles, blur and a label](docs/editor.png)
 
 Press Print Screen, and the program captures every monitor and opens an editor on top of the screen. Select an area, draw on it, then copy, save or upload the result. The same area can be recorded as video.
 
@@ -33,8 +33,11 @@ Windows and macOS warn about the files because they are not signed with a paid c
 
 ## What it does
 
-- Draws with a pencil, a line, an arrow, a frame, an oval, a marker and text, in eight colors and any thickness from 1 to 72 pixels.
-- Lets you change a drawing at any time. Click it to move it, pull its ends, recolor it, retype its text or delete it.
+- Draws with a pencil, a line, an arrow, a frame, an oval, a marker and text, in eight colors. Lines are 1 to 72 pixels thick, letters are 8 to 72 pixels high.
+- Puts numbers in circles: every click adds the next one. If you delete a number, the ones after it move back by one.
+- Blurs a part of the picture. A program can sometimes restore blurred text, so keep passwords and card numbers out of the area altogether.
+- Lets you change a drawing at any time. Drag it to move it, pull its handles, recolor it, retype its text or delete it. Undo and redo cover every step, including changes of the area.
+- Marks misspelt words while you type a text and offers corrections under it. The program takes the dictionaries of the system and does not send the text anywhere.
 - Copies the result, saves it as PNG, or uploads it to [your own server](server/README.md) and copies the link.
 - Records the selected area with system audio and the microphone: MP4 on Windows, MOV on macOS, WebM on Linux. Before macOS 13 only the microphone is recorded. “Stop”, the shortcut or the tray icon ends the recording.
 - Speaks 14 languages. The settings also hold the folder for files, the shortcuts and starting with the system, which is on by default.
@@ -60,13 +63,19 @@ In the editor (on macOS, ⌘ instead of Ctrl):
 | Ctrl+S | saves the area to `Pictures/Screenshots` |
 | Ctrl+U | uploads the area and copies the link |
 | Ctrl+Z | undoes the last change |
+| Ctrl+Shift+Z or Ctrl+Y | brings the undone change back |
 | Delete | deletes the selected drawing |
-| Mouse wheel | changes the thickness of a line or the size of letters |
-| Shift | makes a frame square and an oval round |
+| Arrow keys | move the selected drawing by 1 pixel, with Shift by 10 |
+| Mouse wheel | changes the thickness of a line, the size of letters or the strength of blur |
+| Shift | makes a frame square and an oval round, and keeps lines and arrows straight |
+| Ctrl while drawing | draws over another drawing; without it the drag moves that drawing. The pencil and the marker always draw, and blur is moved only with its own tool or with none |
 | Enter | edits the selected text; while typing, begins a new line |
-| Esc | ends typing; otherwise closes the editor |
+| Tab | while typing, puts in the first of the offered words |
+| Esc | goes one step back: ends typing, cancels a drag, deselects the drawing, puts the tool away; when nothing is left, closes the editor |
 
-A double click also opens a text for editing. The spell checker of the system underlines mistakes in Russian and English.
+A double click also opens a text or a number for editing. To count from another number, retype the last one.
+
+The program checks languages written in Latin, Cyrillic, Greek and Hebrew letters if the system has a dictionary for them. Windows has them for the languages added in its settings. On macOS the program takes the languages of the system, English and Russian. Ubuntu keeps them in packages such as `hunspell-de-de`; the English and Russian ones are installed together with the program. In the extension the browser marks the mistakes according to its own settings, and the corrections are in its context menu. By default Edge sends the text to Microsoft for that; to check it on the computer, choose “Basic” instead of “Microsoft Editor” in its language settings.
 
 ## Browser extension
 

@@ -15,11 +15,17 @@ export const ICONS = {
   oval: icon('<ellipse cx="10" cy="10" rx="7.5" ry="5.5"/>'),
   marker: icon('<path d="M5.5 13.5l8-8" stroke-width="5" opacity="0.45"/><path d="M4 17.5h12"/>'),
   text: icon('<path d="M5 5h10"/><path d="M10 5v11"/>'),
+  number: icon('<circle cx="10" cy="10" r="7"/><path d="M8.3 8.2l2-1.5v6.8"/>'),
+  blur: icon(
+    '<path d="M10 2.8c2.9 3.4 4.9 5.9 4.9 8.6a4.9 4.9 0 01-9.8 0c0-2.7 2-5.2 4.9-8.6z"/>' +
+      '<path d="M10 13.6a2.4 2.4 0 002.4-2.4"/>',
+  ),
   thickness: icon(
     '<path d="M3.5 5h13" stroke-width="1"/><path d="M3.5 9.5h13" stroke-width="2.2"/>' +
       '<path d="M3.5 15h13" stroke-width="4"/>',
   ),
   undo: icon('<path d="M7 4L3 8l4 4"/><path d="M3 8h8.5a4.5 4.5 0 010 9H8"/>'),
+  redo: icon('<path d="M13 4l4 4-4 4"/><path d="M17 8H8.5a4.5 4.5 0 000 9H12"/>'),
   drop: icon(
     '<path d="M3.5 5.5h13"/><path d="M8 5.5V3.5h4v2"/><path d="M5.5 5.5l.7 11h7.6l.7-11"/>' +
       '<path d="M8.5 8.5v5.5"/><path d="M11.5 8.5v5.5"/>',

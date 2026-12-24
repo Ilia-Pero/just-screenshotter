@@ -18,6 +18,10 @@ export class Stroke implements Draft, Mark {
     return this.points.length === 0;
   }
 
+  lower(): boolean {
+    return false;
+  }
+
   paint(ctx: CanvasRenderingContext2D): void {
     ctx.save();
     this.ink.soak(ctx);
@@ -87,5 +91,13 @@ export class Stroke implements Draft, Mark {
 
   retyped(): Promise<Mark> {
     return Promise.resolve(this);
+  }
+
+  numbers(): ReadonlyArray<number> {
+    return [];
+  }
+
+  numbered(): Mark {
+    return this;
   }
 }

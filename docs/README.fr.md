@@ -13,7 +13,7 @@
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Ελληνικά](README.el.md) · [עברית](README.he.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Српски](README.sr.md) · **Français** · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Беларуская](README.be.md) · [Қазақша](README.kk.md)
 
-![L’éditeur sur un écran d’exemple : marqueur, ovale, flèche et texte](editor.png)
+![L’éditeur sur un écran d’exemple : cadre, flèche, numéros dans des cercles, flou et texte](editor.png)
 
 Avec la touche Print Screen, le programme capture tous les écrans et ouvre un éditeur par-dessus. On y sélectionne une zone, on dessine dessus, puis on copie, enregistre ou envoie l’image. La même zone peut être enregistrée en vidéo. Entre deux captures, un seul processus reste en mémoire, avec une icône dans la zone de notification.
 
@@ -31,7 +31,8 @@ Windows et macOS affichent un avertissement parce que les fichiers n’ont pas d
 
 ## Fonctions
 
-- Dessin au crayon, ligne, flèche, cadre, ovale, marqueur et texte : huit couleurs, épaisseur de 1 à 72 pixels.
+- Dessin au crayon, ligne, flèche, cadre, ovale, marqueur et texte : huit couleurs, lignes de 1 à 72 pixels d’épaisseur, lettres de 8 à 72 pixels de haut.
+- Numéros dans des cercles (chaque clic pose le suivant) et flou d’une partie de l’image. Pendant la saisie, les fautes d’orthographe sont signalées à l’aide des dictionnaires du système. Un texte flouté peut parfois être reconstitué : laissez les mots de passe hors de la zone.
 - Un dessin peut être déplacé, recoloré, redimensionné, réécrit ou supprimé à tout moment.
 - L’image est copiée, enregistrée en PNG ou envoyée sur [votre serveur](../server/README.md).
 - Vidéo d’une zone avec le son de l’ordinateur et le microphone : MP4 sous Windows, MOV sous macOS, WebM sous Linux. Avant macOS 13, seul le microphone est enregistré.
@@ -46,7 +47,7 @@ Windows et macOS affichent un avertissement parce que les fichiers n’ont pas d
 | Capture de la fenêtre active, Windows seulement | Alt + Print Screen | |
 | Vidéo d’une zone | Ctrl + Shift + Print Screen | ⌘⇧8 |
 
-Les touches se changent dans les réglages. Dans l’éditeur, Ctrl+C copie, Ctrl+S enregistre, Ctrl+Z annule et Échap ferme.
+Les touches se changent dans les réglages. Dans l’éditeur, Ctrl+C copie, Ctrl+S enregistre, Ctrl+Z annule, Ctrl+Y rétablit et Échap revient d’un pas en arrière, puis ferme l’éditeur.
 
 ## Extension de navigateur
 

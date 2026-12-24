@@ -20,6 +20,10 @@ export class Arrow implements Draft, Mark {
     return this.from.distance(this.to) < 1;
   }
 
+  lower(): boolean {
+    return false;
+  }
+
   /** Corners of the head: the tip and both ends of the base. */
   head(): readonly [Point, Point, Point] {
     const length = this.from.distance(this.to);
@@ -51,8 +55,8 @@ export class Arrow implements Draft, Mark {
     ctx.restore();
   }
 
-  extended(to: Point): Draft {
-    return new Arrow(this.from, to, this.ink);
+  extended(to: Point, even: boolean): Draft {
+    return new Arrow(this.from, even ? to.straight(this.from) : to, this.ink);
   }
 
   settled(): Promise<Mark> {
@@ -72,8 +76,10 @@ export class Arrow implements Draft, Mark {
     return [this.from, this.to];
   }
 
-  pulled(handle: number, to: Point): Mark {
-    return handle === 0 ? new Arrow(to, this.to, this.ink) : new Arrow(this.from, to, this.ink);
+  pulled(handle: number, to: Point, even: boolean): Mark {
+    return handle === 0
+      ? new Arrow(even ? to.straight(this.to) : to, this.to, this.ink)
+      : new Arrow(this.from, even ? to.straight(this.from) : to, this.ink);
   }
 
   shifted(by: Point): Mark {
@@ -94,5 +100,13 @@ export class Arrow implements Draft, Mark {
 
   retyped(): Promise<Mark> {
     return Promise.resolve(this);
+  }
+
+  numbers(): ReadonlyArray<number> {
+    return [];
+  }
+
+  numbered(): Mark {
+    return this;
   }
 }

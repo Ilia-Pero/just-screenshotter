@@ -27,6 +27,15 @@ export class Point {
     return other.plus(new Point(by.x < 0 ? -side : side, by.y < 0 ? -side : side));
   }
 
+  /** The nearest point that lies straight from the other one: along a side or a diagonal. */
+  straight(other: Point): Point {
+    const by = this.minus(other);
+    const step = Math.PI / 4;
+    const angle = Math.round(Math.atan2(by.y, by.x) / step) * step;
+    const along = new Point(Math.cos(angle), Math.sin(angle));
+    return other.plus(along.times(by.x * along.x + by.y * along.y));
+  }
+
   distance(other: Point): number {
     return Math.hypot(this.x - other.x, this.y - other.y);
   }

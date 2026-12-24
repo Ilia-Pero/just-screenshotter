@@ -285,11 +285,75 @@ body {
   font-family: sans-serif;
   font-weight: 600;
   line-height: 1.2;
-  white-space: pre;
+  overflow-wrap: break-word;
+  -moz-tab-size: 1;
+  tab-size: 1;
   overflow: hidden;
   resize: none;
   -webkit-user-select: text;
   user-select: text;
+}
+
+/* The sheet under the field: only the marks of misspelt words are seen on it. */
+.proof {
+  outline: 0;
+  color: transparent !important;
+  pointer-events: none;
+}
+
+.proof + .entry {
+  background: none;
+}
+
+.entry mark {
+  border-radius: 2px;
+  background: rgba(255, 214, 0, 0.4);
+  box-shadow: 0 2px 0 #d42b22;
+  color: transparent;
+}
+
+.entry mark.now {
+  background: rgba(255, 214, 0, 0.75);
+}
+
+/* Browsers that find mistakes by themselves: their red line is not seen under red letters. */
+.entry::spelling-error {
+  background: rgba(255, 214, 0, 0.4);
+  text-decoration: underline wavy #d42b22;
+}
+
+.offers {
+  position: absolute;
+  display: none;
+  padding: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+.offers.open {
+  display: block;
+}
+
+.offers .key {
+  width: auto;
+  height: 28px;
+  padding: 0 10px;
+  color: #222;
+  font: inherit;
+  line-height: 28px;
+}
+
+/* Tab puts the first word. */
+.offers .key:first-child {
+  background: #e8eefb;
+  font-weight: 600;
+}
+
+.offers .key:hover {
+  background: #d4d9e0;
 }
 
 /* The sandbox page after the editor is closed. */
